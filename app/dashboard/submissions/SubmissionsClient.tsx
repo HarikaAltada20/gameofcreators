@@ -13,7 +13,12 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Filter, Video, AlertCircle, Info, ArrowRight, Search } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -28,6 +33,7 @@ import {
   EnhancedTabsList as TabsList,
   EnhancedTabsTrigger as TabsTrigger,
 } from "@/components/ui/enhanced-tabs";
+import { ExternalLink, Filter, Video, AlertCircle, Info, ArrowRight, Search, Layers, Clock, CheckCircle2, XCircle, History, DollarSign, Menu, MoreVertical, Eye } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { centsToDollars } from "@/lib/currency-utils";
@@ -79,6 +85,108 @@ type ViewMode = "all" | "contest";
 type SortOrder = "normal" | "newest" | "oldest" | "views_high" | "views_low" | "earnings_high" | "earnings_low";
 type DateFilter = "all" | "today" | "3days" | "1week" | "1month" | "1year" | "custom";
 
+/**
+ * Smart Lock Action Buttons - Enterprise Interaction
+ * - Expands on hover (160px)
+ * - Neighbor shrinks (36px)
+ * - 3s delay before closing on leave
+ * - ESC or Click Outside to close
+ */
+const SubmissionActionButtons = ({ contentLink, contestId }: { contentLink: string; contestId: string | null | undefined }) => {
+  const [activeButton, setActiveButton] = useState<"content" | "contest" | null>(null);
+  const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  const clearTimer = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  };
+
+  const handleHover = (type: "content" | "contest") => {
+    clearTimer();
+    setActiveButton(type);
+  };
+
+  const handleLeave = () => {
+    clearTimer();
+    timeoutRef.current = setTimeout(() => {
+      setActiveButton(null);
+    }, 3000);
+  };
+
+  // Keyboard and Click Outside handling
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveButton(null);
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setActiveButton(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("mousedown", handleClickOutside);
+      clearTimer();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="flex flex-col lg:flex-row items-center gap-[10px] w-full lg:w-auto self-end lg:mb-1"
+    >
+      <div className="flex flex-col lg:flex-row gap-[10px] items-center w-full lg:w-auto">
+        {/* View Content Button */}
+        <Button
+          asChild
+          onMouseEnter={() => handleHover("content")}
+          onMouseLeave={handleLeave}
+          className={cn(
+            "relative flex items-center h-[42px] rounded-[10px] transition-all duration-300 ease-in-out p-0 overflow-hidden shadow-sm",
+            "bg-[#4211a1] hover:bg-[#350d81] border-none text-white",
+            "w-full lg:w-[42px]",
+            activeButton === "content" && "lg:!w-[160px]",
+            activeButton === "contest" && "lg:!w-[36px]"
+          )}
+        >
+          <Link href={contentLink || "#"} target="_blank" rel="noopener noreferrer">
+            <div className="flex items-center justify-center w-full h-full">
+              <Video className="w-[18px] h-[18px] text-white" strokeWidth={3} />
+            </div>
+          </Link>
+        </Button>
+
+        {/* View Contest Button */}
+        <Button
+          asChild
+          onMouseEnter={() => handleHover("contest")}
+          onMouseLeave={handleLeave}
+          className={cn(
+            "relative flex items-center justify-center h-[42px] rounded-[10px] transition-all duration-300 ease-in-out p-0 overflow-hidden shadow-sm",
+            "bg-[#4211a1] hover:bg-[#350d81] border-none text-white",
+            // Width Logic: Mobile = full. Desktop: Active=160, OtherLocked=36, Default=42
+            "w-full lg:w-[42px]",
+            activeButton === "contest" && "lg:!w-[160px]",
+            activeButton === "content" && "lg:!w-[36px]"
+          )}
+        >
+          <Link href={contestId ? `/dashboard/opportunities/${contestId}` : "#"}>
+            <div className="flex items-center justify-center w-full h-full">
+              <Info className="w-[18px] h-[18px] text-white" strokeWidth={3} />
+            </div>
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 export default function SubmissionsClient({
   initialSubmissions,
   fetchError,
@@ -93,7 +201,7 @@ export default function SubmissionsClient({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("all");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("normal");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [searchTerm, setSearchTerm] = useState("");
@@ -532,211 +640,134 @@ export default function SubmissionsClient({
         typeof contest.contest_based_details === "object" &&
         contest.contest_based_details !== null &&
         "cpm_contest" in contest.contest_based_details
-        ? (contest.contest_based_details
-          .cpm_contest as unknown as CpmContestDetails)
+        ? (contest.contest_based_details.cpm_contest as unknown as CpmContestDetails)
         : null;
 
     const displayStatus = getDisplayStatus(submission);
     const views = submission.views ?? 0;
-    const contestId = submission.contests?.id;
-    const isEnded = contest?.end_date
-      ? new Date(contest.end_date) < new Date()
-      : false;
-    const rejectionDetails =
-      submission.status === "rejected"
-        ? getFullRejectionDetails(submission.metadata)
-        : null;
+    const contestId = contest?.id;
+    const isEnded = contest?.end_date ? new Date(contest.end_date) < new Date() : false;
+    const rejectionDetails = submission.status === "rejected" ? getFullRejectionDetails(submission.metadata) : null;
 
-    let primaryEarningsDisplay: React.ReactNode | null = null;
-
+    let earningsDisplay: { label: string; amount: string } | null = null;
     if (contest?.contest_type === "cpm") {
-      let cpmLabel = "";
-      let cpmAmount: string | number = "0.00";
-
-      if (submission.status === "paid") {
-        cpmLabel = "Paid";
-        const earningsInDollars = submission.earnings
-          ? centsToDollars(submission.earnings)
-          : 0;
-        cpmAmount = earningsInDollars.toFixed(2);
-      } else if (submission.status === "rejected") {
-        cpmLabel = isEnded ? "Earnings" : "Estimated Earnings";
-        cpmAmount = "0.00";
-      } else {
-        let effectiveViews = views;
-        if (cpmConfig?.min_views != null && views < cpmConfig.min_views) {
-          effectiveViews = 0;
-        } else if (cpmConfig?.max_views != null && views > cpmConfig.max_views) {
-          effectiveViews = cpmConfig.max_views;
-        }
-        const calculatedEarnings = (effectiveViews * (cpmConfig?.cpm_rate_usd || 0)) / 1000;
-        cpmAmount = calculatedEarnings.toFixed(2);
-        cpmLabel = isEnded ? "Final Earnings" : "Estimated Earnings";
-      }
-      primaryEarningsDisplay = (
-        <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-          {cpmLabel}: ${cpmAmount} USD
-        </p>
-      );
-    } else if (contest?.contest_type === "leaderboard") {
-      const earningsData = calculateLeaderboardEarnings(submission, contest);
-      if (earningsData.label === "check_leaderboard") {
-        primaryEarningsDisplay = (
-          <Link
-            href={`/dashboard/opportunities/${contestId}#leaderboard`}
-            className="text-xs text-sky-600 dark:text-sky-400 hover:underline mt-0.5 block"
-          >
-            Check your ranking and earnings in the leaderboard.
-          </Link>
-        );
-      } else if (earningsData.label === "No Prize Won") {
-        primaryEarningsDisplay = (
-          <div className="mt-0.5">
-            <p className="text-xs font-semibold text-gray-600 dark:text-gray-400">
-              No Prize Won: <span className="font-bold">$0.00</span> USD
-            </p>
-            <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">Keep creating amazing content! 🎬</p>
-          </div>
-        );
-      } else if (earningsData.label === "Submission Rejected") {
-        primaryEarningsDisplay = (
-          <div className="mt-0.5">
-            <p className="text-xs font-semibold text-red-600 dark:text-red-400">
-              Submission Rejected: <span className="font-bold">$0.00</span> USD
-            </p>
-            <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">Check contest guidelines for next time.</p>
-          </div>
-        );
-      } else {
-        primaryEarningsDisplay = (
-          <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-            {earningsData.label}: <span className="font-bold">${earningsData.amount.toFixed(2)}</span> USD
-          </p>
-        );
-      }
+      let effectiveViews = views;
+      if (cpmConfig?.min_views != null && views < cpmConfig.min_views) effectiveViews = 0;
+      else if (cpmConfig?.max_views != null && views > cpmConfig.max_views) effectiveViews = cpmConfig.max_views;
+      const amount = (effectiveViews * (cpmConfig?.cpm_rate_usd || 0)) / 1000;
+      earningsDisplay = { label: isEnded ? "Final Earnings" : "Estimated Earnings", amount: amount.toFixed(2) };
+    } else {
+      const data = calculateLeaderboardEarnings(submission, contest);
+      earningsDisplay = data.label !== "check_leaderboard" ? { label: data.label, amount: data.amount.toFixed(2) } : null;
     }
 
     return (
       <div
         key={submission.id}
         className={cn(
-          "rounded-xl p-5 flex flex-col gap-5 transition-all duration-300",
-          isDark ? "border border-slate-800 bg-[#0B0E14]" : "border border-[#D1B7F9] bg-white shadow-sm"
+          "relative grid grid-cols-1 md:grid-cols-[280px_1fr] lg:grid-cols-[280px_1fr_220px] gap-6 p-6 rounded-[16px] border shadow-sm transition-none overflow-hidden",
+          isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200"
         )}
       >
-        <div className="flex flex-col lg:flex-row items-start gap-6">
-          <div className="relative w-full lg:w-[320px] aspect-video group overflow-hidden rounded-2xl border-2 border-slate-200 dark:border-slate-800 shrink-0 shadow-md">
-            {(() => {
-              const isInstagram = (submission.platform || "").toLowerCase() === "instagram";
-              const isBroken = !!brokenThumbs[submission.id];
-              const hasThumb = !!submission.video_thumbnail_url;
-              const shouldShowIgPoster = isInstagram && (!hasThumb || isBroken);
-
-              if (shouldShowIgPoster) {
-                return (
-                  <Image src="/instagram-poster.svg" alt="Instagram content" fill className="object-cover transition-transform duration-700 group-hover:scale-105" priority={false} />
-                );
-              }
-              if (hasThumb) {
-                return (
-                  <Image src={submission.video_thumbnail_url as string} alt={submission.video_title || "Video thumbnail"} fill className="object-cover transition-transform duration-700 group-hover:scale-110" onError={() => setBrokenThumbs((prev) => ({ ...prev, [submission.id]: true }))} />
-                );
-              }
-              return (
-                <div className="w-full h-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                  <Video className="h-16 w-16 text-slate-400" />
-                </div>
-              );
-            })()}
-            <div className="absolute top-4 left-4 px-4 py-2 bg-black/90 backdrop-blur-xl rounded-xl text-xs font-black text-white uppercase tracking-[0.2em] border border-white/20 shadow-2xl">
-              {submission.platform || "Video"}
-            </div>
-          </div>
-
-          <div className="flex-grow flex flex-col justify-start min-w-0 w-full lg:pt-0">
-            <div className="flex flex-col gap-0">
-              <div className="flex items-center gap-3">
-                {contestId ? (
-                  <Link href={`/dashboard/opportunities/${contestId}`} className="group/title inline-block w-fit">
-                    <h3 className={cn("text-2xl md:text-3xl font-black leading-none tracking-tight transition-colors", isDark ? "text-white group-hover/title:text-[#BC83FA]" : "text-slate-900 group-hover/title:text-[#4A00BE]")}>
-                      {contest?.title || "Contest Title N/A"}
-                    </h3>
-                  </Link>
-                ) : (
-                  <h3 className={cn("text-2xl md:text-3xl font-black leading-none tracking-tight", isDark ? "text-white" : "text-slate-900")}>
-                    {contest?.title || "Contest Title N/A"}
-                  </h3>
+        {/* Options Menu - Three Dots */}
+        <div className="absolute top-4 right-4 z-20">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className={cn(
+                  "h-8 w-8 p-0 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full transition-all",
+                  isDark ? "text-white" : "text-slate-900"
                 )}
-                <Badge className={cn("text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 shrink-0", getStatusBadgeColor(submission.status, contest?.end_date))}>{displayStatus}</Badge>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 mt-1.5">
-                <span className="text-sm font-bold text-slate-500 dark:text-slate-400">Submitted {submission.formatted_created_at || "Date N/A"}</span>
-                {contest?.contest_type && (
-                  <Badge variant={contest.contest_type === "cpm" ? "secondary" : "default"} className="text-xs h-6 px-2 font-black uppercase tracking-wider">{contest.contest_type.toUpperCase()}</Badge>
-                )}
-                <div className="flex items-center gap-1.5 ml-1 border-l-2 border-slate-200 dark:border-slate-800 pl-3">
-                  <span className={cn("text-lg lg:text-xl font-black", isDark ? "text-white" : "text-black")}>{views.toLocaleString()}</span>
-                  <span className={cn("text-xs uppercase font-black tracking-widest leading-none", isDark ? "text-slate-300" : "text-slate-600")}>views</span>
-                </div>
-              </div>
-
-              <div className="mt-2 flex flex-col gap-0.5">
-                {primaryEarningsDisplay}
-                {(() => {
-                  const bonusAmount = (submission as any).bonus_amount || 0;
-                  const bonusInDollars = centsToDollars(bonusAmount);
-                  const isEarned = bonusInDollars > 0;
-                  return (
-                    <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">{isEarned ? "Bonus Earned" : "Estimated Bonus"}: ${bonusInDollars.toFixed(2)} USD</p>
-                  );
-                })()}
-              </div>
-            </div>
-
-            {isEnded && submission.contests?.post_contest_status && postContestStatusMap[submission.contests.post_contest_status] && (
-              <div className="mt-3 inline-flex items-center gap-2 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 w-fit">
-                <Info className="h-3 w-3 text-slate-500" />
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Stage: {postContestStatusMap[submission.contests.post_contest_status]}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-row items-center justify-end gap-3 self-end min-w-fit shrink-0 mt-4 lg:mt-0">
-            <Button asChild className="btn-action-purple">
-              <Link href={submission.content_link || "#"} target="_blank" rel="noopener noreferrer" className={cn("flex items-center gap-2", !submission.content_link && "pointer-events-none opacity-50 transition-all")}>
-                <Video className="h-4 w-4" /> VIEW CONTENT
-              </Link>
-            </Button>
-            <Button asChild className="btn-action-purple">
-              <Link href={`/dashboard/opportunities/${contestId}`} className="flex items-center gap-2">
-                <Info className="h-4 w-4" /> VIEW CONTEST
-              </Link>
-            </Button>
+              >
+                <MoreVertical className="h-5 w-5" strokeWidth={3} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className={cn(
+              "w-40 rounded-[12px] border shadow-lg",
+              isDark ? "bg-[#1e293b] border-slate-700 text-white" : "bg-white border-slate-200 text-slate-900"
+            )}>
+              <DropdownMenuItem
+                asChild
+                className="cursor-pointer font-bold focus:bg-slate-100 dark:focus:bg-slate-800"
+              >
+                <Link href={`/dashboard/opportunities/${contestId}`} className="flex items-center gap-2">
+                  <Eye className="w-4 h-4" strokeWidth={2.5} />
+                  <span>View All</span>
+                </Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        {/* Column 1: Thumbnail */}
+        <div className="relative w-[280px] aspect-[4/3] rounded-[12px] overflow-hidden border border-slate-200 dark:border-slate-800 shrink-0 bg-slate-100 dark:bg-slate-900">
+          {submission.video_thumbnail_url ? (
+            <Image
+              src={submission.video_thumbnail_url}
+              alt="Thumbnail"
+              fill
+              className="object-cover"
+              onError={() => setBrokenThumbs((prev) => ({ ...prev, [submission.id]: true }))}
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full"><Video className="h-10 w-10 text-slate-400" /></div>
+          )}
+          <div className="absolute top-2 left-2 px-2 py-1 bg-black/80 rounded text-[10px] font-bold text-white uppercase tracking-wider">
+            {submission.platform || "Video"}
           </div>
         </div>
 
-        {submission.status === "rejected" && rejectionDetails && (
-          <div className={cn("rounded-xl p-3 w-full border border-red-200/60 shadow-lg transition-colors", isDark ? "bg-[#0f111a] border-slate-800" : "bg-red-50")}>
-            <div className="flex items-center gap-3">
-              <div className="h-7 w-7 rounded-full bg-red-100/80 dark:bg-red-50 flex items-center justify-center shrink-0">
-                <AlertCircle className="h-4 w-4 text-red-600" />
-              </div>
-              <div className="flex-grow flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">Rejection Reason:</span>
-                  <span className={cn("text-sm font-black", isDark ? "text-red-400" : "text-red-700")}>{rejectionDetails.reason}</span>
-                </div>
-                {rejectionDetails.additionalNotes && (
-                  <div className="flex items-center gap-2 sm:border-l border-red-200 dark:border-slate-800 sm:pl-4">
-                    <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">Note:</span>
-                    <span className={cn("text-sm font-bold italic", isDark ? "text-red-300" : "text-red-800")}>{rejectionDetails.additionalNotes}</span>
-                  </div>
-                )}
-              </div>
-            </div>
+        {/* Column 2: Info */}
+        <div className="flex flex-col gap-2 min-w-0">
+          <div className="flex items-center gap-3">
+            <h3 className={cn("text-[20px] font-bold truncate", isDark ? "text-white" : "text-slate-900")}>
+              {contest?.title || "Untitled Contest"}
+            </h3>
+            <Badge className={cn("text-[11px] font-bold uppercase tracking-wider h-5 px-2", getStatusBadgeColor(submission.status, contest?.end_date))}>
+              {displayStatus}
+            </Badge>
           </div>
-        )}
+
+          <div className={cn("flex items-center gap-1.5 text-[13px] font-medium", isDark ? "text-slate-300" : "text-slate-500")}>
+            <span>{submission.formatted_created_at || "Date N/A"}</span>
+            <span className="opacity-40">•</span>
+            <span className="uppercase">{contest?.contest_type || "N/A"}</span>
+            <span className="opacity-40">•</span>
+            <span>{views.toLocaleString()} Views</span>
+          </div>
+
+          <div className="flex flex-col gap-1 mt-1">
+            {earningsDisplay && (
+              <p className={cn("text-[15px] font-medium", isDark ? "text-emerald-400" : "text-emerald-600")}>
+                {earningsDisplay.label}: ${earningsDisplay.amount} USD
+              </p>
+            )}
+            <p className={cn("text-[15px] font-medium", isDark ? "text-slate-300" : "text-slate-600")}>
+              Estimated Bonus: ${centsToDollars((submission as any).bonus_amount || 0).toFixed(2)} USD
+            </p>
+          </div>
+
+          {submission.status === "rejected" && rejectionDetails && (
+            <div className="mt-3 p-3 bg-red-500/5 border-l-4 border-red-500 rounded-r-lg flex flex-col gap-1.5 overflow-hidden">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">Rejection Reason:</span>
+                <span className="text-[14px] font-bold text-red-700 dark:text-red-300 truncate">{rejectionDetails.reason}</span>
+              </div>
+              {rejectionDetails.additionalNotes && (
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">Note:</span>
+                  <span className="text-[14px] font-medium text-red-600/80 dark:text-red-400/80 italic truncate">{rejectionDetails.additionalNotes}</span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Column 3: Actions - Professional Enterprise Interaction */}
+        <SubmissionActionButtons
+          contentLink={submission.content_link || "#"}
+          contestId={contestId}
+        />
       </div>
     );
   };
@@ -760,94 +791,90 @@ export default function SubmissionsClient({
   }
 
   return (
-    <div>
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-6 gap-6">
-        <h1 className="text-2xl font-bold whitespace-nowrap">My Submissions</h1>
-        <div className="flex flex-col md:flex-row items-center gap-3 w-full lg:w-auto">
-          <div className="flex items-center gap-2 w-full md:w-[400px]">
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Search by URL or Contest..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyDown={handleKeyDown}
-                className={cn(
-                  "pl-10 h-10 border-slate-200 dark:border-slate-800 rounded-lg",
-                  isDark ? "bg-[#0b0e14] text-white focus:border-slate-700" : "bg-white"
-                )}
-              />
-            </div>
-            <button
-              onClick={handleSearch}
-              className="h-10 px-6 rounded-lg bg-[#4A00BE] hover:bg-[#3B0099] text-white shadow-md transition-all active:scale-95 font-bold text-sm uppercase tracking-wide"
-            >
-              Search
-            </button>
+    <div className="max-w-[1280px] mx-auto py-[24px] px-[16px] flex flex-col gap-[24px]">
+      {/* Page Header */}
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h1 className={cn("text-[24px] font-semibold leading-tight", isDark ? "text-white" : "text-slate-900")}>My Submissions</h1>
+          <p className={cn("text-[14px] mt-1", isDark ? "text-slate-400" : "text-slate-500")}>Showing all your submissions across different statuses</p>
+        </div>
+
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-grow md:w-[320px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" strokeWidth={3} />
+            <Input
+              placeholder="Search by URL or Contest..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={handleKeyDown}
+              className={cn(
+                "pl-10 h-10 rounded-lg transition-all shadow-none",
+                isDark
+                  ? "border-slate-700 bg-[#1e293b] text-slate-100 placeholder:text-slate-500 focus:border-[#6366f1]"
+                  : "border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-[#4211a1]"
+              )}
+            />
           </div>
-          <Button asChild className="w-full sm:w-auto text-md py-3 shadow-lg bg-[#4A00BE] hover:bg-[#3B0099] rounded-lg h-10 px-6 shrink-0">
+          <Button
+            onClick={handleSearch}
+            className="h-10 px-4 rounded-lg bg-[#4211a1] hover:bg-[#350d81] text-white font-bold text-sm uppercase tracking-wide shadow-none"
+          >
+            Search
+          </Button>
+          <Button asChild className="h-10 px-[18px] rounded-[10px] bg-[#4211a1] hover:bg-[#350d81] text-white font-bold text-sm uppercase tracking-wide shadow-none shrink-0 transition-all">
             <Link href="/dashboard/opportunities">Find Opportunities</Link>
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center gap-4 mb-3">
-        <Select
-          value={contestTypeFilter}
-          onValueChange={(value) =>
-            setContestTypeFilter(value as ContestTypeFilter)
-          }
-        >
-          <SelectTrigger className="w-full sm:w-[180px] h-10 rounded-lg">
-            <SelectValue placeholder="All Types View" />
-          </SelectTrigger>
+      {/* Filters Row */}
+      <div className="flex flex-wrap items-center gap-[16px]">
+        <Select value={contestTypeFilter} onValueChange={(v) => setContestTypeFilter(v as ContestTypeFilter)}>
+          <SelectTrigger className={cn(
+            "w-[180px] h-10 rounded-lg transition-none shadow-none",
+            isDark ? "border-slate-700 bg-[#1e293b] text-slate-100" : "border-slate-200 bg-white text-slate-900"
+          )}><SelectValue placeholder="All Types" /></SelectTrigger>
           <SelectContent isDark={isDark}>
-            <SelectItem isDark={isDark} value="all">All Types of Contests</SelectItem>
+            <SelectItem isDark={isDark} value="all">All Types</SelectItem>
             <SelectItem isDark={isDark} value="leaderboard">Leaderboard</SelectItem>
             <SelectItem isDark={isDark} value="cpm">CPM</SelectItem>
           </SelectContent>
         </Select>
-        <Select
-          value={platformFilter}
-          onValueChange={(value) => setPlatformFilter(value as PlatformFilter)}
-        >
-          <SelectTrigger className="w-full sm:w-[180px] h-10 rounded-lg">
-            <SelectValue placeholder="All Platforms View" />
-          </SelectTrigger>
+
+        <Select value={platformFilter} onValueChange={(v) => setPlatformFilter(v as PlatformFilter)}>
+          <SelectTrigger className={cn(
+            "w-[180px] h-10 rounded-lg transition-none shadow-none",
+            isDark ? "border-slate-700 bg-[#1e293b] text-slate-100" : "border-slate-200 bg-white text-slate-900"
+          )}><SelectValue placeholder="All Platforms" /></SelectTrigger>
           <SelectContent isDark={isDark}>
             <SelectItem isDark={isDark} value="all">All Platforms</SelectItem>
             <SelectItem isDark={isDark} value="youtube">YouTube</SelectItem>
             <SelectItem isDark={isDark} value="instagram">Instagram</SelectItem>
             <SelectItem isDark={isDark} value="tiktok">TikTok</SelectItem>
-            <SelectItem isDark={isDark} value="twitter">Twitter</SelectItem>
           </SelectContent>
         </Select>
-        <Select
-          value={viewMode}
-          onValueChange={(value) => setViewMode(value as ViewMode)}
-        >
-          <SelectTrigger className="w-full sm:w-[180px] h-10 rounded-lg">
-            <SelectValue placeholder="View By" />
-          </SelectTrigger>
+
+        <Select value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
+          <SelectTrigger className={cn(
+            "w-[180px] h-10 rounded-lg transition-none shadow-none",
+            isDark ? "border-slate-700 bg-[#1e293b] text-slate-100" : "border-slate-200 bg-white text-slate-900"
+          )}><SelectValue placeholder="View Mode" /></SelectTrigger>
           <SelectContent isDark={isDark}>
-            <SelectItem isDark={isDark} value="all">All View</SelectItem>
+            <SelectItem isDark={isDark} value="all">All Submissions</SelectItem>
             <SelectItem isDark={isDark} value="contest">Contest View</SelectItem>
           </SelectContent>
         </Select>
 
-        <Select
-          value={sortOrder}
-          onValueChange={(value) => setSortOrder(value as SortOrder)}
-        >
-          <SelectTrigger className="w-full sm:w-[180px] h-10 rounded-lg">
-            <SelectValue placeholder="Sort By" />
-          </SelectTrigger>
+        <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrder)}>
+          <SelectTrigger className={cn(
+            "w-[180px] h-10 rounded-lg transition-none shadow-none",
+            isDark ? "border-slate-700 bg-[#1e293b] text-slate-100" : "border-slate-200 bg-white text-slate-900"
+          )}><SelectValue placeholder="Sort By" /></SelectTrigger>
           <SelectContent isDark={isDark}>
-            <SelectItem isDark={isDark} value="normal">Normal</SelectItem>
             <SelectItem isDark={isDark} value="newest">Newest to Oldest</SelectItem>
             <SelectItem isDark={isDark} value="oldest">Oldest to Newest</SelectItem>
-            <SelectItem isDark={isDark} value="views_high">Highest Views</SelectItem>
-            <SelectItem isDark={isDark} value="views_low">Lowest Views</SelectItem>
+            <SelectItem isDark={isDark} value="views_high">Highest to Lowest Views</SelectItem>
+            <SelectItem isDark={isDark} value="views_low">Lowest to Highest Views</SelectItem>
             <SelectItem isDark={isDark} value="earnings_high">Highest Earnings</SelectItem>
             <SelectItem isDark={isDark} value="earnings_low">Lowest Earnings</SelectItem>
           </SelectContent>
@@ -858,8 +885,11 @@ export default function SubmissionsClient({
             value={dateFilter}
             onValueChange={(value) => setDateFilter(value as DateFilter)}
           >
-            <SelectTrigger className="w-full sm:w-[150px] h-10 rounded-lg">
-              <SelectValue placeholder="Filter by Date" />
+            <SelectTrigger className={cn(
+              "w-[150px] h-10 rounded-lg transition-none shadow-none",
+              isDark ? "border-slate-700 bg-[#1e293b] text-slate-100" : "border-slate-200 bg-white text-slate-900"
+            )}>
+              <SelectValue placeholder="Date" />
             </SelectTrigger>
             <SelectContent isDark={isDark}>
               <SelectItem isDark={isDark} value="all">Anytime</SelectItem>
@@ -880,10 +910,10 @@ export default function SubmissionsClient({
                   className={cn(
                     "w-[240px] justify-start text-left font-normal h-10 rounded-lg",
                     !dateRange && "text-muted-foreground",
-                    isDark ? "bg-[#0b0e14] border-slate-800 text-white" : "bg-white"
+                    isDark ? "bg-[#0f172a] border-slate-800 text-white" : "bg-white"
                   )}
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  <CalendarIcon className="mr-2 h-4 w-4 opacity-70" strokeWidth={3} />
                   {dateRange?.from ? (
                     dateRange.to ? (
                       <>
@@ -913,159 +943,72 @@ export default function SubmissionsClient({
           )}
         </div>
       </div>
-      {/* Enhanced Tabs with better visual distinction and responsive design */}
-      <Tabs
-        defaultValue="all"
-        value={statusFilter}
-        onValueChange={(value) => setStatusFilter(value as StatusFilter)}
-        className="mt-10 mb-8 overflow-visible"
-      >
-        <TabsList className="flex flex-nowrap items-center gap-2 bg-transparent border-none h-auto overflow-x-auto scrollbar-hide w-full justify-start py-1 px-1">
-          <TabsTrigger
-            value="all"
-            className={cn(
-              "border text-md h-11 px-4 btn-status-tab shrink-0",
-              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
-            )}
-          >
-            All
-          </TabsTrigger>
-          <TabsTrigger
-            value="active"
-            className={cn(
-              "border text-md h-11 px-4 btn-status-tab shrink-0",
-              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
-            )}
-          >
-            Active
-          </TabsTrigger>
-          <TabsTrigger
-            value="pending"
-            className={cn(
-              "border text-md h-11 px-4 btn-status-tab shrink-0",
-              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
-            )}
-          >
-            Pending
-          </TabsTrigger>
-          <TabsTrigger
-            value="verified"
-            className={cn(
-              "border text-md h-11 px-4 btn-status-tab shrink-0",
-              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
-            )}
-          >
-            Verified
-          </TabsTrigger>
-          <TabsTrigger
-            value="rejected"
-            className={cn(
-              "border text-md h-11 px-4 btn-status-tab shrink-0",
-              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
-            )}
-          >
-            Rejected
-          </TabsTrigger>
-          <TabsTrigger
-            value="ended"
-            className={cn(
-              "border text-md h-11 px-4 btn-status-tab shrink-0",
-              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
-            )}
-          >
-            Ended
-          </TabsTrigger>
-          <TabsTrigger
-            value="paid"
-            className={cn(
-              "border text-md h-11 px-4 btn-status-tab shrink-0",
-              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
-            )}
-          >
-            Paid
-          </TabsTrigger>
+
+      {/* Status Tabs */}
+      <Tabs defaultValue="all" value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)} className="w-full">
+        <TabsList className="flex gap-2 bg-transparent p-0 h-auto w-full justify-start overflow-x-auto pb-2 scrollbar-hide">
+          {[
+            { id: "all", icon: Layers },
+            { id: "active", icon: Video },
+            { id: "pending", icon: Clock },
+            { id: "verified", icon: CheckCircle2 },
+            { id: "rejected", icon: XCircle },
+            { id: "ended", icon: History },
+            { id: "paid", icon: DollarSign },
+          ].map(({ id, icon: Icon }) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              className={cn(
+                "h-[36px] px-4 rounded-[8px] text-[14px] font-bold uppercase tracking-wider border shadow-none transition-all duration-200",
+                isDark ? (
+                  statusFilter === id
+                    ? "data-[state=active]:bg-[#4211a1] data-[state=active]:text-white data-[state=active]:border-[#4211a1] bg-[#4211a1] text-white shadow-sm"
+                    : "bg-transparent border-slate-800 text-white/70 hover:bg-slate-800/50 hover:text-white"
+                ) : (
+                  statusFilter === id
+                    ? "data-[state=active]:bg-[#4211a1] data-[state=active]:text-white data-[state=active]:border-[#4211a1] bg-[#4211a1] text-white border-transparent shadow-sm"
+                    : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                )
+              )}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <Icon className="w-4 h-4 shrink-0" strokeWidth={3} />
+                <span className="font-bold">{id}</span>
+              </div>
+            </TabsTrigger>
+          ))}
         </TabsList>
 
-        <TabsContent value={statusFilter} className="space-y-4">
-          <div>
-            <div className="py-4 md:px-4">
-              <div className="flex items-start justify-between flex-wrap gap-2">
-                <div className="flex-1 min-w-0">
-                  <CardTitle className={cn(
-                    "text-xl md:text-2xl font-bold truncate",
-                    isDark ? "text-white" : "text-slate-900"
-                  )}>
-                    {filterDisplayInfo[statusFilter].title}
-                  </CardTitle>
-                  <p className="mt-1 text-sm md:text-[14px] text-muted-foreground">
-                    {filterDisplayInfo[statusFilter].description}
-                  </p>
+        <TabsContent value={statusFilter} className="mt-0">
+          <div className="grid gap-6">
+            {viewMode === "contest" ? (
+              Object.entries(
+                filteredSubmissions.reduce((acc, sub) => {
+                  const title = sub.contests?.title || "Unknown Contest";
+                  if (!acc[title]) acc[title] = [];
+                  acc[title].push(sub);
+                  return acc;
+                }, {} as Record<string, typeof filteredSubmissions>)
+              ).map(([title, subs]) => (
+                <div key={title} className="flex flex-col gap-4">
+                  <div className={cn("flex items-center gap-4 py-2 border-b", isDark ? "border-slate-800" : "border-slate-100")}>
+                    <h2 className={cn("text-[18px] font-bold uppercase tracking-tight", isDark ? "text-white" : "text-slate-900")}>{title}</h2>
+                    <Badge variant="secondary" className="rounded-full px-3">{subs.length} items</Badge>
+                  </div>
+                  <div className="grid gap-6">{subs.map(renderSubmissionCard)}</div>
                 </div>
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    "px-4 py-1.5 text-[13px] font-bold flex-shrink-0 rounded-full mr-6 shadow-sm border transition-all",
-                    isDark
-                      ? "bg-slate-700 text-white border-slate-600"
-                      : "bg-white text-slate-500 border-slate-200"
-                  )}
-                >
-                  {filteredSubmissions.length} submission
-                  {filteredSubmissions.length !== 1 ? "s" : ""}
-                </Badge>
-              </div>
-            </div>
-            <CardContent>
-              <div className="grid gap-6">
-                {(() => {
-                  if (viewMode === "contest") {
-                    // Group submissions by contest title
-                    const grouped = filteredSubmissions.reduce((acc, sub) => {
-                      const title = sub.contests?.title || "Unknown Contest";
-                      if (!acc[title]) acc[title] = [];
-                      acc[title].push(sub);
-                      return acc;
-                    }, {} as Record<string, typeof filteredSubmissions>);
-
-                    return Object.entries(grouped).map(([title, subs]) => (
-                      <div key={title} className="space-y-4">
-                        <div className="flex items-center gap-4 py-2 border-b border-slate-100 dark:border-slate-800">
-                          <h2 className={cn(
-                            "text-lg font-bold uppercase tracking-tight",
-                            isDark ? "text-white" : "text-slate-900"
-                          )}>
-                            {title}
-                          </h2>
-                          <Badge variant="secondary" className="rounded-full px-3">
-                            {subs.length} submission{subs.length !== 1 ? "s" : ""}
-                          </Badge>
-                        </div>
-                        <div className="grid gap-6">
-                          {subs.map((submission) => renderSubmissionCard(submission))}
-                        </div>
-                      </div>
-                    ));
-                  }
-
-                  return filteredSubmissions.map((submission) => renderSubmissionCard(submission));
-                })()}
-              </div>
-            </CardContent>
+              ))
+            ) : (
+              filteredSubmissions.map(renderSubmissionCard)
+            )}
           </div>
 
           {filteredSubmissions.length === 0 && (
-            <div className="col-span-full text-center py-12">
-              <Video className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-              <h2 className="text-xl font-medium mb-2">No submissions found</h2>
-              <p className="text-muted-foreground mb-4">
-                You haven't submitted any content for contests matching the
-                current filter criteria.
-              </p>
-              <Button asChild>
-                <Link href="/dashboard/opportunities">
-                  Browse Opportunities
-                </Link>
-              </Button>
+            <div className={cn("text-center py-20 rounded-2xl border border-dashed", isDark ? "bg-slate-900/50 border-slate-800" : "bg-slate-50 border-slate-200")}>
+              <Video className="h-12 w-12 mx-auto text-slate-300 mb-4" />
+              <h2 className={cn("text-[20px] font-medium", isDark ? "text-white" : "text-slate-900")}>No submissions found</h2>
+              <p className={cn("mt-2", isDark ? "text-slate-400" : "text-slate-500")}>Try adjusting your filters or searching for something else.</p>
             </div>
           )}
         </TabsContent>

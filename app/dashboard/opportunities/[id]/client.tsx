@@ -387,7 +387,7 @@ export function ContestClientPage({
     return () => observer.disconnect();
   }, []);
 
-  const isDark = false; // Forced to false so the details page stays white regardless of theme
+  const isDark = mode === "dark";
   // Smooth scroll to section
   const scrollToSection = useCallback((sectionId: string) => {
     const element = sectionRefs.current[sectionId];
@@ -1911,10 +1911,10 @@ export function ContestClientPage({
                   <div className="flex flex-wrap items-center gap-4 mb-6">
                     <Badge
                       className={`text-sm px-6 py-3 font-bold rounded-full shadow-xl border-2 border-white/40 backdrop-blur-md transition-all duration-300 hover:scale-105 ${contest.status === "active"
-                          ? "bg-gradient-to-r from-green-400 to-emerald-500 text-green-900 shadow-green-500/25"
-                          : contest.status === "upcoming"
-                            ? "bg-gradient-to-r from-blue-400 to-cyan-500 text-blue-900 shadow-blue-500/25"
-                            : "bg-gradient-to-r from-slate-400 to-gray-500 text-slate-900 shadow-slate-500/25"
+                        ? "bg-gradient-to-r from-green-400 to-emerald-500 text-green-900 shadow-green-500/25"
+                        : contest.status === "upcoming"
+                          ? "bg-gradient-to-r from-blue-400 to-cyan-500 text-blue-900 shadow-blue-500/25"
+                          : "bg-gradient-to-r from-slate-400 to-gray-500 text-slate-900 shadow-slate-500/25"
                         }`}
                     >
                       <span className="flex items-center gap-2">
@@ -2161,8 +2161,8 @@ export function ContestClientPage({
                     onClick={handleSubmitContent}
                     disabled={contest.status?.toLowerCase() !== "active"}
                     className={`relative overflow-hidden text-lg font-bold py-4 px-8 h-auto rounded-2xl shadow-xl transition-all duration-500 ease-out transform ${contest.status?.toLowerCase() === "active"
-                        ? "bg-[#4A00BE] text-white border-0 hover:shadow-2xl hover:scale-105"
-                        : "bg-gradient-to-r from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                      ? "bg-[#4A00BE] text-white border-0 hover:shadow-2xl hover:scale-105"
+                      : "bg-gradient-to-r from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"
                       }`}
                   >
                     <span className="relative z-10">
@@ -2209,8 +2209,8 @@ export function ContestClientPage({
                       (isTwitterTextImageContest && hasJoinedTwitterCampaign)
                     }
                     className={`relative overflow-hidden text-lg font-bold py-4  px-8 h-auto rounded-2xl shadow-xl transition-all duration-500 ease-out transform ${contest.status?.toLowerCase() === "active"
-                        ? "bg-[#4A00BE] text-white border-0 hover:shadow-2xl"
-                        : "bg-gradient-to-r from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                      ? "bg-[#4A00BE] text-white border-0 hover:shadow-2xl"
+                      : "bg-gradient-to-r from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"
                       }`}
                   >
                     {/* Animated shine effect for active button */}
@@ -2930,12 +2930,12 @@ export function ContestClientPage({
                           key={section.id}
                           onClick={() => scrollToSection(section.id)}
                           className={`px-4 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all duration-200 ${activeSection === section.id
-                              ? isDark
-                                ? "bg-blue-900/30 text-blue-300 border-b-2 border-blue-500"
-                                : "bg-blue-100 text-blue-700 border-b-2 border-blue-500"
-                              : isDark
-                                ? "text-slate-200 hover:text-slate-200"
-                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                            ? isDark
+                              ? "bg-blue-900/30 text-blue-300 border-b-2 border-blue-500"
+                              : "bg-blue-100 text-blue-700 border-b-2 border-blue-500"
+                            : isDark
+                              ? "text-slate-200 hover:text-slate-200"
+                              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                             }`}
                         >
                           {section.label}
@@ -5641,12 +5641,12 @@ export function ContestClientPage({
                               size="sm"
                               onClick={() => setLeaderboardViewMode("simple")}
                               className={`text-xs px-3 py-1.5 transition-all duration-200 flex-1 sm:flex-none ${leaderboardViewMode === "simple"
-                                  ? isDark
-                                    ? "bg-purple-600 text-white"
-                                    : "bg-purple-500 text-white"
-                                  : isDark
-                                    ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
-                                    : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
+                                ? isDark
+                                  ? "bg-purple-600 text-white"
+                                  : "bg-purple-500 text-white"
+                                : isDark
+                                  ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
+                                  : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
                                 }`}
                             >
                               <span className="flex items-center gap-1.5">
@@ -5663,12 +5663,12 @@ export function ContestClientPage({
                               size="sm"
                               onClick={() => setLeaderboardViewMode("detailed")}
                               className={`text-xs px-3 py-1.5 transition-all duration-200 flex-1 sm:flex-none ${leaderboardViewMode === "detailed"
-                                  ? isDark
-                                    ? "bg-purple-600 text-white"
-                                    : "bg-purple-500 text-white"
-                                  : isDark
-                                    ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
-                                    : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
+                                ? isDark
+                                  ? "bg-purple-600 text-white"
+                                  : "bg-purple-500 text-white"
+                                : isDark
+                                  ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
+                                  : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
                                 }`}
                             >
                               <span className="flex items-center gap-1.5">
@@ -5738,12 +5738,12 @@ export function ContestClientPage({
                               size="sm"
                               onClick={() => setLeaderboardDisplayMode("submission")}
                               className={`text-xs px-3 py-1.5 transition-all duration-200 flex-1 sm:flex-none ${leaderboardDisplayMode === "submission"
-                                  ? isDark
-                                    ? "bg-purple-600 text-white"
-                                    : "bg-purple-500 text-white"
-                                  : isDark
-                                    ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
-                                    : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
+                                ? isDark
+                                  ? "bg-purple-600 text-white"
+                                  : "bg-purple-500 text-white"
+                                : isDark
+                                  ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
+                                  : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
                                 }`}
                             >
                               <span className="flex items-center gap-1.5">
@@ -5760,12 +5760,12 @@ export function ContestClientPage({
                               size="sm"
                               onClick={() => setLeaderboardDisplayMode("creator")}
                               className={`text-xs px-3 py-1.5 transition-all duration-200 flex-1 sm:flex-none ${leaderboardDisplayMode === "creator"
-                                  ? isDark
-                                    ? "bg-purple-600 text-white"
-                                    : "bg-purple-500 text-white"
-                                  : isDark
-                                    ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
-                                    : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
+                                ? isDark
+                                  ? "bg-purple-600 text-white"
+                                  : "bg-purple-500 text-white"
+                                : isDark
+                                  ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
+                                  : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
                                 }`}
                             >
                               <span className="flex items-center gap-1.5">
@@ -6407,12 +6407,12 @@ export function ContestClientPage({
                                                   setModalViewMode("simple")
                                                 }
                                                 className={`text-xs px-3 py-1.5 transition-all duration-200 ${modalViewMode === "simple"
-                                                    ? isDark
-                                                      ? "bg-purple-600 text-white"
-                                                      : "bg-purple-500 text-white"
-                                                    : isDark
-                                                      ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
-                                                      : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
+                                                  ? isDark
+                                                    ? "bg-purple-600 text-white"
+                                                    : "bg-purple-500 text-white"
+                                                  : isDark
+                                                    ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
+                                                    : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
                                                   }`}
                                               >
                                                 Simple
@@ -6428,12 +6428,12 @@ export function ContestClientPage({
                                                   setModalViewMode("detailed")
                                                 }
                                                 className={`text-xs px-3 py-1.5 transition-all duration-200 ${modalViewMode === "detailed"
-                                                    ? isDark
-                                                      ? "bg-purple-600 text-white"
-                                                      : "bg-purple-500 text-white"
-                                                    : isDark
-                                                      ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
-                                                      : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
+                                                  ? isDark
+                                                    ? "bg-purple-600 text-white"
+                                                    : "bg-purple-500 text-white"
+                                                  : isDark
+                                                    ? "text-slate-300 hover:text-purple-400 hover:bg-purple-900/20"
+                                                    : "text-slate-600 hover:text-purple-600 hover:bg-purple-50"
                                                   }`}
                                               >
                                                 Detailed
