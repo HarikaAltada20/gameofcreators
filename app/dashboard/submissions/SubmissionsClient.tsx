@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Filter, Video, AlertCircle, Info } from "lucide-react";
+import { ExternalLink, Filter, Video, AlertCircle, Info, ArrowRight } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -489,14 +489,14 @@ export default function SubmissionsClient({
         defaultValue="all"
         value={statusFilter}
         onValueChange={(value) => setStatusFilter(value as StatusFilter)}
-        className="mb-8"
+        className="mt-10 mb-8 overflow-visible"
       >
-        <TabsList className="flex gap-4">
+        <TabsList className="flex gap-4 bg-transparent border-none py-10 px-2 -my-10 h-auto overflow-visible items-center">
           <TabsTrigger
             value="all"
             className={cn(
-              "border text-md",
-              isDark ? "text-white border-gray-500" : "text-[#7F39EC] border-[#7F39EC]"
+              "border text-md h-11 px-4 btn-status-tab",
+              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
             )}
           >
             All
@@ -504,8 +504,8 @@ export default function SubmissionsClient({
           <TabsTrigger
             value="active"
             className={cn(
-              "border text-md",
-              isDark ? "text-white border-gray-500" : "text-[#7F39EC] border-[#7F39EC]"
+              "border text-md h-11 px-4 btn-status-tab",
+              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
             )}
           >
             Active
@@ -513,8 +513,8 @@ export default function SubmissionsClient({
           <TabsTrigger
             value="pending"
             className={cn(
-              "border text-md",
-              isDark ? "text-white border-gray-500" : "text-[#7F39EC] border-[#7F39EC]"
+              "border text-md h-11 px-4 btn-status-tab",
+              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
             )}
           >
             Pending
@@ -522,8 +522,8 @@ export default function SubmissionsClient({
           <TabsTrigger
             value="verified"
             className={cn(
-              "border text-md",
-              isDark ? "text-white border-gray-500" : "text-[#7F39EC] border-[#7F39EC]"
+              "border text-md h-11 px-4 btn-status-tab",
+              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
             )}
           >
             Verified
@@ -531,8 +531,8 @@ export default function SubmissionsClient({
           <TabsTrigger
             value="rejected"
             className={cn(
-              "border text-md",
-              isDark ? "text-white border-gray-500" : "text-[#7F39EC] border-[#7F39EC]"
+              "border text-md h-11 px-4 btn-status-tab",
+              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
             )}
           >
             Rejected
@@ -540,8 +540,8 @@ export default function SubmissionsClient({
           <TabsTrigger
             value="ended"
             className={cn(
-              "border text-md",
-              isDark ? "text-white border-gray-500" : "text-[#7F39EC] border-[#7F39EC]"
+              "border text-md h-11 px-4 btn-status-tab",
+              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
             )}
           >
             Ended
@@ -549,8 +549,8 @@ export default function SubmissionsClient({
           <TabsTrigger
             value="paid"
             className={cn(
-              "border text-md",
-              isDark ? "text-white border-gray-500" : "text-[#7F39EC] border-[#7F39EC]"
+              "border text-md h-11 px-4 btn-status-tab",
+              isDark ? "text-purple-100 border-purple-800/50" : "text-[#7F39EC] border-purple-200 bg-white"
             )}
           >
             Paid
@@ -571,7 +571,12 @@ export default function SubmissionsClient({
                 </div>
                 <Badge
                   variant="secondary"
-                  className="px-3 py-1 text-sm md:text-md font-medium flex-shrink-0"
+                  className={cn(
+                    "px-4 py-1.5 text-[13px] font-bold flex-shrink-0 rounded-full mr-6 shadow-sm border transition-all",
+                    isDark
+                      ? "bg-slate-700 text-white border-slate-600"
+                      : "bg-white text-slate-500 border-slate-200"
+                  )}
                 >
                   {filteredSubmissions.length} submission
                   {filteredSubmissions.length !== 1 ? "s" : ""}
@@ -618,7 +623,7 @@ export default function SubmissionsClient({
                         : 0;
                       cpmAmount = earningsInDollars.toFixed(2);
                     } else if (submission.status === "rejected") {
-                      cpmLabel = isEnded ? "Earnings" : "Est. Earnings";
+                      cpmLabel = isEnded ? "Earnings" : "Estimated Earnings";
                       cpmAmount = "0.00";
                     } else {
                       // pending or verified
@@ -641,13 +646,12 @@ export default function SubmissionsClient({
                       if (isEnded) {
                         cpmLabel = "Final Earnings";
                       } else {
-                        cpmLabel = "Est. Earnings";
+                        cpmLabel = "Estimated Earnings";
                       }
                     }
                     primaryEarningsDisplay = (
-                      <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        {cpmLabel}:{" "}
-                        <span className="text-base">${cpmAmount}</span> USD
+                      <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                        {cpmLabel}: ${cpmAmount} USD
                       </p>
                     );
                   } else if (contest?.contest_type === "leaderboard") {
@@ -686,7 +690,7 @@ export default function SubmissionsClient({
                         <div className="mt-0.5">
                           <p className="text-xs font-semibold text-gray-600 dark:text-gray-400">
                             No Prize Won:{" "}
-                            <span className="text-base">$0.00</span> USD
+                            <span className="font-bold">$0.00</span> USD
                           </p>
                           <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                             Keep creating amazing content! 🎬
@@ -699,7 +703,7 @@ export default function SubmissionsClient({
                         <div className="mt-0.5">
                           <p className="text-xs font-semibold text-red-600 dark:text-red-400">
                             Submission Rejected:{" "}
-                            <span className="text-base">$0.00</span> USD
+                            <span className="font-bold">$0.00</span> USD
                           </p>
                           <p className="text-xs text-gray-500 dark:text-gray-500 mt-0.5">
                             Check contest guidelines for next time.
@@ -709,9 +713,9 @@ export default function SubmissionsClient({
                     } else {
                       console.log("💰 Setting earnings display:", earningsData);
                       primaryEarningsDisplay = (
-                        <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                        <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
                           {earningsData.label}:{" "}
-                          <span className="text-base">
+                          <span className="font-bold">
                             ${earningsData.amount.toFixed(2)}
                           </span>{" "}
                           USD
@@ -724,208 +728,232 @@ export default function SubmissionsClient({
                   return (
                     <div
                       key={submission.id}
-
                       className={cn(
-                        "rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:shadow-md transition-shadow",
-                        isDark ? "border border-gray-600" : "border border-[#D1B7F9] bg-white "
+                        "rounded-xl p-5 flex flex-col gap-5 transition-all duration-300",
+                        isDark ? "border border-slate-800 bg-[#0B0E14]" : "border border-[#D1B7F9] bg-white shadow-sm"
                       )}
                     >
-                      <div className="flex items-center space-x-4 flex-grow">
-                        {(() => {
-                          const isInstagram =
-                            (submission.platform || "").toLowerCase() === "instagram";
-                          const isBroken = !!brokenThumbs[submission.id];
-                          const hasThumb = !!submission.video_thumbnail_url;
-                          const shouldShowIgPoster = isInstagram && (!hasThumb || isBroken);
+                      {/* Top Row: Thumbnail, Info, and Actions */}
+                      <div className="flex flex-col lg:flex-row items-start gap-6">
+                        {/* Left Side: Thumbnail */}
+                        <div className="relative w-full lg:w-[320px] aspect-video group overflow-hidden rounded-2xl border-2 border-slate-200 dark:border-slate-800 shrink-0 shadow-md">
+                          {(() => {
+                            const isInstagram = (submission.platform || "").toLowerCase() === "instagram";
+                            const isBroken = !!brokenThumbs[submission.id];
+                            const hasThumb = !!submission.video_thumbnail_url;
+                            const shouldShowIgPoster = isInstagram && (!hasThumb || isBroken);
 
-                          if (shouldShowIgPoster) {
+                            if (shouldShowIgPoster) {
+                              return (
+                                <Image
+                                  src="/instagram-poster.svg"
+                                  alt="Instagram content"
+                                  fill
+                                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                  priority={false}
+                                />
+                              );
+                            }
+
+                            if (hasThumb) {
+                              return (
+                                <Image
+                                  src={submission.video_thumbnail_url as string}
+                                  alt={submission.video_title || "Video thumbnail"}
+                                  fill
+                                  className="object-cover transition-transform duration-700 group-hover:scale-110"
+                                  onError={() =>
+                                    setBrokenThumbs((prev) => ({
+                                      ...prev,
+                                      [submission.id]: true,
+                                    }))
+                                  }
+                                />
+                              );
+                            }
+
                             return (
-                              <Image
-                                src="/instagram-poster.svg"
-                                alt="Instagram content"
-                                width={120}
-                                height={90}
-                                className="rounded object-cover aspect-video"
-                                priority={false}
-                              />
+                              <div className="w-full h-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                                <Video className="h-16 w-16 text-slate-400" />
+                              </div>
                             );
-                          }
-
-                          if (hasThumb) {
-                            return (
-                              <Image
-                                src={submission.video_thumbnail_url as string}
-                                alt={submission.video_title || "Video thumbnail"}
-                                width={120}
-                                height={90}
-                                className="rounded object-cover aspect-video"
-                                onError={() =>
-                                  setBrokenThumbs((prev) => ({
-                                    ...prev,
-                                    [submission.id]: true,
-                                  }))
-                                }
-                              />
-                            );
-                          }
-
-                          return (
-                            <div className="w-[80px] h-[45px] rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                              <Video className="h-6 w-6 text-gray-400 dark:text-gray-500" />
-                            </div>
-                          );
-                        })()}
-                        <div className="flex-grow">
-                          {contestId ? (
-                            <Link
-                              href={`/dashboard/opportunities/${contestId}`}
-                              className="hover:underline"
-                            >
-                              <p className={cn(
-                                "text-xl font-semibold",
-                                isDark ? "text-white" : "text-black"
-                              )}>
-                                {contest?.title || "Contest Title N/A"}
-                              </p>
-                            </Link>
-                          ) : (
-                            <p className={cn(
-                              "text-xl font-semibold",
-                              isDark ? "text-white" : "text-black"
-                            )}>
-                              {contest?.title || "Contest Title N/A"}
-                            </p>
-                          )}
-                          <div className="text-sm text-muted-foreground mt-2">
-                            <span>
-                              Submitted on{" "}
-                              {submission.formatted_created_at || "Date N/A"} |{" "}
-                            </span>
-                            <Badge variant="outline" className="ml-1 text-xs">
-                              {submission.platform
-                                ? submission.platform.charAt(0).toUpperCase() +
-                                submission.platform.slice(1)
-                                : "N/A"}
-                            </Badge>
-                            {contest?.contest_type && (
-                              <Badge
-                                variant={
-                                  contest.contest_type === "cpm"
-                                    ? "secondary"
-                                    : "default"
-                                }
-                                className="ml-1 text-xs"
-                              >
-                                {contest.contest_type.toUpperCase()}
-                              </Badge>
-                            )}
-                            {isEnded &&
-                              submission.contests?.post_contest_status &&
-                              postContestStatusMap[
-                              submission.contests.post_contest_status
-                              ] && (
-                                <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                                  Contest Stage:{" "}
-                                  <span className="font-medium">
-                                    {
-                                      postContestStatusMap[
-                                      submission.contests.post_contest_status
-                                      ]
-                                    }
-                                  </span>
-                                </div>
-                              )}
+                          })()}
+                          {/* High-Visibility Platform Tag */}
+                          <div className="absolute top-4 left-4 px-4 py-2 bg-black/90 backdrop-blur-xl rounded-xl text-xs font-black text-white uppercase tracking-[0.2em] border border-white/20 shadow-2xl">
+                            {submission.platform || "Video"}
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex flex-col sm:items-end gap-3 w-full sm:w-auto">
-                        <div className="text-sm text-left sm:text-right p-3 rounded-md min-w-[200px]">
-                          <p className={cn(
-                            "font-medium",
-                            isDark ? "text-slate-300" : "text-slate-700"
-                          )}>
-                            {views.toLocaleString()} views
-                          </p>
+                        {/* Middle: Title Section */}
+                        <div className="flex-grow flex flex-col justify-start min-w-0 w-full lg:pt-0">
+                          <div className="flex flex-col gap-0">
+                            <div className="flex items-center gap-3">
+                              {contestId ? (
+                                <Link
+                                  href={`/dashboard/opportunities/${contestId}`}
+                                  className="group/title inline-block w-fit"
+                                >
+                                  <h3 className={cn(
+                                    "text-2xl md:text-3xl font-black leading-none tracking-tight transition-colors",
+                                    isDark ? "text-white group-hover/title:text-[#BC83FA]" : "text-slate-900 group-hover/title:text-[#4A00BE]"
+                                  )}>
+                                    {contest?.title || "Contest Title N/A"}
+                                  </h3>
+                                </Link>
+                              ) : (
+                                <h3 className={cn(
+                                  "text-2xl md:text-3xl font-black leading-none tracking-tight",
+                                  isDark ? "text-white" : "text-slate-900"
+                                )}>
+                                  {contest?.title || "Contest Title N/A"}
+                                </h3>
+                              )}
 
-                          {primaryEarningsDisplay}
+                              <Badge
+                                className={cn(
+                                  "text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 shrink-0",
+                                  getStatusBadgeColor(submission.status, contest?.end_date)
+                                )}
+                              >
+                                {displayStatus}
+                              </Badge>
+                            </div>
 
-                          <Badge
-                            className={`mt-2 text-xs ${getStatusBadgeColor(
-                              submission.status,
-                              contest?.end_date
-                            )}`}
-                          >
-                            {displayStatus}
-                          </Badge>
-                          {submission.status === "rejected" &&
-                            rejectionDetails && (
-                              <div className="mt-2 rounded-md border border-red-200 dark:border-red-800 bg-red-50/60 dark:bg-red-950/40 p-2 text-xs text-red-700 dark:text-red-300">
-                                <div className="flex items-start gap-2">
-                                  <AlertCircle className="h-4 w-4 mt-0.5" />
-                                  <div>
-                                    <p className="font-semibold">
-                                      Rejection Reason
-                                    </p>
-                                    <p className="mt-0.5">
-                                      {rejectionDetails.reason}
-                                    </p>
-                                    {!rejectionDetails.additionalNotes && REJECTION_REASON_DESCRIPTIONS[
-                                      rejectionDetails.reason
-                                    ] && (
-                                        <p className="mt-0.5 text-[11px] opacity-90">
-                                          {REJECTION_REASON_DESCRIPTIONS[
-                                            rejectionDetails.reason
-                                          ]}
-                                        </p>
-                                      )}
-                                    {rejectionDetails.additionalNotes && (
-                                      <p className="mt-0.5">
-                                        Notes:{" "}
-                                        {rejectionDetails.additionalNotes}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
+                            <div className="flex flex-wrap items-center gap-3 mt-1.5">
+                              <span className="text-sm font-bold text-slate-500 dark:text-slate-400">
+                                Submitted {submission.formatted_created_at || "Date N/A"}
+                              </span>
+                              {contest?.contest_type && (
+                                <Badge
+                                  variant={contest.contest_type === "cpm" ? "secondary" : "default"}
+                                  className="text-xs h-6 px-2 font-black uppercase tracking-wider"
+                                >
+                                  {contest.contest_type.toUpperCase()}
+                                </Badge>
+                              )}
+                              <div className="flex items-center gap-1.5 ml-1 border-l-2 border-slate-200 dark:border-slate-800 pl-3">
+                                <span className={cn(
+                                  "text-lg lg:text-xl font-black",
+                                  isDark ? "text-white" : "text-black"
+                                )}>
+                                  {views.toLocaleString()}
+                                </span>
+                                <span className={cn(
+                                  "text-xs uppercase font-black tracking-widest leading-none",
+                                  isDark ? "text-slate-300" : "text-slate-600"
+                                )}>
+                                  views
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Earnings & Bonus Display: Moved below submitted */}
+                            <div className="mt-2 flex flex-col gap-0.5">
+                              {primaryEarningsDisplay}
+
+                              {/* Bonus Display Section */}
+                              {(() => {
+                                const bonusAmount = (submission as any).bonus_amount || 0;
+                                const bonusInDollars = centsToDollars(bonusAmount);
+                                const isEarned = bonusInDollars > 0;
+
+                                return (
+                                  <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                                    {isEarned ? "Bonus Earned" : "Estimated Bonus"}: ${bonusInDollars.toFixed(2)} USD
+                                  </p>
+                                );
+                              })()}
+                            </div>
+                          </div>
+
+                          {isEnded &&
+                            submission.contests?.post_contest_status &&
+                            postContestStatusMap[submission.contests.post_contest_status] && (
+                              <div className="mt-3 inline-flex items-center gap-2 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 w-fit">
+                                <Info className="h-3 w-3 text-slate-500" />
+                                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                  Stage: {postContestStatusMap[submission.contests.post_contest_status]}
+                                </span>
                               </div>
                             )}
                         </div>
-                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+
+                        {/* Right Side: Action Buttons horizontally aligned */}
+                        <div className="flex flex-row items-center justify-end gap-3 self-end min-w-fit shrink-0 mt-4 lg:mt-0">
                           <Button
-                            size="sm"
                             asChild
-                            className="w-full bg-[#4A00BE] text-white px-3 sm:w-auto"
+                            className="btn-action-purple"
                           >
                             <Link
                               href={submission.content_link || "#"}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`flex items-center justify-center ${!submission.content_link
-                                ? "pointer-events-none opacity-50"
-                                : ""
-                                }`}
+                              className={cn(
+                                "flex items-center gap-2",
+                                !submission.content_link && "pointer-events-none opacity-50 transition-all"
+                              )}
                             >
-                              <ExternalLink className="h-4 w-4 mr-1.5" /> View
-                              Content
+                              <Video className="h-4 w-4" />
+                              VIEW CONTENT
                             </Link>
                           </Button>
-                          {contestId && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              asChild
-                              className="w-full bg-[#4A00BE] text-white  px-3 sm:w-auto"
+
+                          <Button
+                            asChild
+                            className="btn-action-purple"
+                          >
+                            <Link
+                              href={`/dashboard/opportunities/${contestId}`}
+                              className="flex items-center gap-2"
                             >
-                              <Link
-                                href={`/dashboard/opportunities/${contestId}`}
-                                className="flex items-center justify-center"
-                              >
-                                <Info className="h-4 w-4 mr-1.5" /> View Contest
-                              </Link>
-                            </Button>
-                          )}
+                              <Info className="h-4 w-4" />
+                              VIEW CONTEST
+                            </Link>
+                          </Button>
                         </div>
                       </div>
+
+
+                      {/* Bottom Section: Compact Rejection Container */}
+                      {submission.status === "rejected" && rejectionDetails && (
+                        <div className={cn(
+                          "rounded-xl p-3 w-full border border-red-200/60 shadow-lg transition-colors",
+                          isDark ? "bg-[#0f111a] border-slate-800" : "bg-red-50"
+                        )}>
+                          <div className="flex items-center gap-3">
+                            <div className="h-7 w-7 rounded-full bg-red-100/80 dark:bg-red-50 flex items-center justify-center shrink-0">
+                              <AlertCircle className="h-4 w-4 text-red-600" />
+                            </div>
+                            <div className="flex-grow flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">
+                                  Rejection Reason:
+                                </span>
+                                <span className={cn(
+                                  "text-sm font-black",
+                                  isDark ? "text-red-400" : "text-red-700"
+                                )}>
+                                  {rejectionDetails.reason}
+                                </span>
+                              </div>
+
+                              {rejectionDetails.additionalNotes && (
+                                <div className="flex items-center gap-2 sm:border-l border-red-200 dark:border-slate-800 sm:pl-4">
+                                  <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">
+                                    Note:
+                                  </span>
+                                  <span className={cn(
+                                    "text-sm font-bold italic",
+                                    isDark ? "text-red-300" : "text-red-800"
+                                  )}>
+                                    {rejectionDetails.additionalNotes}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -953,3 +981,4 @@ export default function SubmissionsClient({
     </div>
   );
 }
+

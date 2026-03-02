@@ -15,6 +15,7 @@
 .font-poppins {
   font-family: "Poppins", sans-serif;
 }
+
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -29,12 +30,14 @@ body {
 }
 
 .pricing-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(156, 163, 175, 0.5); /* Purple */
+  background-color: rgba(156, 163, 175, 0.5);
+  /* Purple */
   border-radius: 9999px;
 }
 
 .pricing-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(156, 163, 175, 0.5); /* Darker purple */
+  background-color: rgba(156, 163, 175, 0.5);
+  /* Darker purple */
 }
 
 /* For Firefox */
@@ -59,6 +62,7 @@ body {
   0% {
     transform: translateX(0);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -80,6 +84,7 @@ body {
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -89,6 +94,7 @@ body {
   0% {
     transform: translateX(-50%);
   }
+
   100% {
     transform: translateX(0%);
   }
@@ -111,6 +117,7 @@ body {
     transform: translateY(40px);
     opacity: 0;
   }
+
   100% {
     transform: translateY(0);
     opacity: 1;
@@ -118,7 +125,8 @@ body {
 }
 
 .slide-up {
-  opacity: 0; /* Initially invisible */
+  opacity: 0;
+  /* Initially invisible */
   animation: slideUp 0.7s ease-out forwards;
   /* animation-delay: 0.2s; */
 }
@@ -156,6 +164,7 @@ body {
 
 /* For small screens, always show thin scrollbar */
 @media (max-width: 768px) {
+
   .sidebar-scrollbar,
   .sidebar-scrollbar-hidden {
     scrollbar-width: thin !important;
@@ -215,6 +224,7 @@ body {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -224,6 +234,7 @@ body {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(-360deg);
   }
@@ -234,16 +245,19 @@ body {
     transform: translateX(-40px);
     opacity: 0;
   }
+
   100% {
     transform: translateX(0);
     opacity: 1;
   }
 }
+
 @keyframes slideRight {
   from {
     opacity: 0;
     transform: translateX(50px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -255,6 +269,7 @@ body {
   animation: slideFromLeft 0.7s ease-out forwards;
   animation-delay: 1s;
 }
+
 .slide-right {
   opacity: 0;
   animation: slideRight 0.8s ease-out forwards;
@@ -269,24 +284,20 @@ body {
 }
 
 .bg-orange-ellipse {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(210, 65, 17, 0.8) 0%,
-    rgba(202, 96, 57, 0.489) 40%,
-    rgba(230, 59, 59, 0.3) 70%,
-    rgba(255, 132, 0, 0) 100%
-  );
+  background: radial-gradient(ellipse at center,
+      rgba(210, 65, 17, 0.8) 0%,
+      rgba(202, 96, 57, 0.489) 40%,
+      rgba(230, 59, 59, 0.3) 70%,
+      rgba(255, 132, 0, 0) 100%);
 }
 
 .bg-blue-ellipse {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(45, 29, 101, 0.8) 0%,
+  background: radial-gradient(ellipse at center,
+      rgba(45, 29, 101, 0.8) 0%,
 
-    rgba(69, 57, 202, 0.489) 40%,
-    rgba(5, 29, 211, 0.3) 70%,
-    rgba(255, 132, 0, 0) 100%
-  );
+      rgba(69, 57, 202, 0.489) 40%,
+      rgba(5, 29, 211, 0.3) 70%,
+      rgba(255, 132, 0, 0) 100%);
 }
 
 .gradient-text {
@@ -300,36 +311,78 @@ body {
 /* Common row */
 .scroll-row {
   display: flex;
-  flex-wrap: nowrap;
+}
+
+@import url('https://fonts.googleapis.com/css?family=Source+Code+Pro:200,900');
+
+/* Action Buttons (View Content / View Contest) */
+.btn-action-purple {
+  position: relative;
+  height: 40px !important;
+  min-width: 160px;
+  background-color: #4A00BE !important;
+  /* Matched to Find Opportunities color */
+  color: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-family: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 14px !important;
+  cursor: pointer;
+  z-index: 1;
+  overflow: hidden;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease !important;
+}
+
+.btn-action-purple:hover {
+  background-color: #3B0099 !important;
+  /* Slightly darker on hover */
+  transform: translateY(-1px);
+}
+
+/* Status Filter Tab Styles - Pop & Pale Purple Hover */
+.btn-status-tab {
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  position: relative;
+}
+
+/* Light Mode Hover: White Background -> Pale Purple Background */
+.btn-status-tab:not([data-state="active"]):hover {
+  background-color: #9188ae !important;
+  color: white !important;
+  transform: translateY(-2px) !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* Dark Mode Inversion Hover: Purple background -> Pale White Background */
+.dark .btn-status-tab:not([data-state="active"]):hover {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #7F39EC !important;
+  transform: translateY(-2px) !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* Active State Styles - Stays Solid Brand Purple */
+.btn-status-tab[data-state="active"] {
+  background-color: #7F39EC !important;
+  color: white !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.dark .btn-status-tab[data-state="active"] {
+  background-color: #9061F9 !important;
+  color: white !important;
 }
 
 .scan-line {
-  position: absolute;
-  width: 50%;
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(255, 255, 255, 0.9),
-    transparent
-  );
-  transform: rotate(120deg);
-  top: -10%;
-  left: 0%;
-  animation: scan-diagonal 2s linear infinite;
-  filter: blur(2px);
-  pointer-events: none;
-}
-
-@keyframes scan-diagonal {
-  0% {
-    top: -20%;
-    left: -20%;
-  }
-  100% {
-    top: 120%;
-    left: 120%;
-  }
+  /* existing scan line if used elsewhere, keep it */
 }
 
 @layer utilities {
@@ -383,6 +436,7 @@ body {
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
   .dark {
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
@@ -423,13 +477,15 @@ body {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
 
   /* Global scaling to make the platform more compact - similar to 80% zoom */
   html {
-    font-size: 14px; /* Reduced from default 16px (87.5% of original) */
+    font-size: 14px;
+    /* Reduced from default 16px (87.5% of original) */
   }
 
   /* Remove any dark mode classes that might be applied */
@@ -446,7 +502,8 @@ body {
 
   /* Ensure sidebar takes full height despite zoom */
   .dashboard-container aside {
-    height: 117.647vh !important; /* 100vh / 0.85 = 117.647vh */
+    height: 117.647vh !important;
+    /* 100vh / 0.85 = 117.647vh */
     min-height: 117.647vh !important;
   }
 }
@@ -456,6 +513,7 @@ body {
   0% {
     transform: translateY(0);
   }
+
   100% {
     transform: translateY(-50%);
   }
@@ -514,13 +572,14 @@ body {
   height: 1.2em;
   border-radius: 0.125rem;
 }
+
 .text-resp {
   font-size: 0.875rem;
 }
 
 @media (min-width: 1110px) {
   .text-resp {
-    font-size: 1rem; 
+    font-size: 1rem;
   }
 }
 
@@ -595,4 +654,102 @@ body {
   .custom-max-w {
     max-width: 950px !important;
   }
+}
+
+/* User's 3D Alternate Button Animation for Tabs */
+.btn-alternate-swipe {
+  position: relative !important;
+  /* Removed overflow: hidden to allow 3D transforms to render fully */
+  z-index: 1 !important;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  background-color: #7F39EC !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 8px !important;
+  perspective: 1000px !important;
+  transform-style: preserve-3d !important;
+}
+
+.btn-alternate-swipe::before,
+.btn-alternate-swipe::after,
+.btn-alternate-swipe .swipe-span::before,
+.btn-alternate-swipe .swipe-span::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 25.25%;
+  height: 0;
+  border-radius: inherit;
+  /* Ensure bars follow rounded corners */
+  /* 3D Gradient for the swipe bars */
+  background: linear-gradient(to bottom,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.6) 50%,
+      rgba(255, 255, 255, 0.9) 100%) !important;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.4) !important;
+  transition: height 0.5s cubic-bezier(0.19, 1, 0.22, 1) !important;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.85 !important;
+  /* High opacity for 3D visibility */
+}
+
+.btn-alternate-swipe::before {
+  left: 0;
+}
+
+.btn-alternate-swipe::after {
+  left: 50%;
+}
+
+.btn-alternate-swipe .swipe-span::before,
+.btn-alternate-swipe .swipe-span::after {
+  top: auto;
+  bottom: 0;
+}
+
+.btn-alternate-swipe .swipe-span::before {
+  left: 25%;
+}
+
+.btn-alternate-swipe .swipe-span::after {
+  left: 75%;
+}
+
+.btn-alternate-swipe:hover {
+  transform: translateY(-2px) scale(1.05) translateZ(10px) !important;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+.btn-alternate-swipe:hover::before,
+.btn-alternate-swipe:hover::after,
+.btn-alternate-swipe:hover .swipe-span::before,
+.btn-alternate-swipe:hover .swipe-span::after {
+  height: 100%;
+}
+
+.btn-alternate-swipe[data-state="active"] {
+  background-color: #6D28D9 !important;
+  /* Slightly deeper purple for active */
+  color: white !important;
+  border: 2px solid white !important;
+  box-shadow: 0 4px 15px rgba(127, 57, 236, 0.4) !important;
+  transform: translateY(-2px) translateZ(5px) !important;
+}
+
+.dark .btn-alternate-swipe[data-state="active"] {
+  background-color: #8B5CF6 !important;
+  /* Brighter purple for dark mode active */
+  border-color: white !important;
+}
+
+/* Ensure the span covers the area for its pseudo-elements */
+.swipe-span {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
 }

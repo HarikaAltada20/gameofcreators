@@ -7,8 +7,8 @@ export async function completeLogout() {
   await supabase.auth.signOut()
   // Only redirect if not already on the sign-in page
   // This hard redirect in completeLogout is fine when explicitly logging out.
-      if (window.location.pathname !== '/auth/signin') {
-      window.location.href = '/auth/signin'
+  if (window.location.pathname !== '/auth/signin') {
+    window.location.href = '/auth/signin'
   }
 }
 
@@ -35,7 +35,7 @@ export async function checkClientAuth() {
         console.log("Client Auth Util: Invalid or missing session -", error.message);
         return { isAuthenticated: false, user: null, error: error, redirected: false } // Report error, no redirect here
       }
-      
+
       // For other, potentially more significant auth errors, log them and return.
       console.error("Client Auth Util: Auth check error -", error);
       return { isAuthenticated: false, user: null, error, redirected: false }
@@ -56,4 +56,4 @@ export async function checkClientAuth() {
     // await completeLogout(); // Removed aggressive logout here
     return { isAuthenticated: false, user: null, error: err, redirected: false }
   }
-} 
+}

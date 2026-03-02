@@ -1314,7 +1314,7 @@ export function UsersMap({
       // Pins mode
       const pinColor =
         tab === "advertisers"
-          ? "#a78bfa"
+          ? "#cfc0ff"
           : tab === "creators"
             ? "#34d399"
             : "#60a5fa";

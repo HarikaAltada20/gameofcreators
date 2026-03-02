@@ -10,7 +10,7 @@ const EnhancedTabsList = React.forwardRef<
     React.ElementRef<typeof TabsPrimitive.List>,
     React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({ className, ...props }, ref) => (
-    <div className="overflow-x-auto scrollbar-hide">
+    <div className="overflow-x-auto overflow-y-visible scrollbar-hide py-4 -my-4">
         <TabsPrimitive.List
             ref={ref}
             className={cn(

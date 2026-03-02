@@ -1040,7 +1040,7 @@ export default function AdminDashboardClient({
             config={{
               all: {
                 label: "All Users",
-                color: isDark ? "#A78BFA" : "#7C3AED",
+                color: isDark ? "#cfc0ff" : "#7C3AED",
               },
               creators: {
                 label: "Creators",
