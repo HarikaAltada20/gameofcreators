@@ -1859,8 +1859,10 @@ function DashboardContent({
                     <SheetContent
                       side="right"
                       className={cn(
-                        "w-96 bg-white p-0 border-l",
-                        currentMode === "light" ? " bg-white" : "bg-[#06021D]"
+                        "w-full max-w-[100vw] sm:w-96 bg-white p-0 border-l",
+                        currentMode === "light"
+                          ? "bg-white [&>button>svg]:!text-gray-500"
+                          : "bg-[#06021D] [&>button>svg]:!text-white"
                       )}
                       // style={{
                       //   background:
@@ -1894,17 +1896,17 @@ function DashboardContent({
                       <div className="relative h-full flex flex-col">
                         {/* Header */}
                         <SheetHeader
-                          className="p-6 border-b flex-shrink-0"
+                          className="p-4 sm:p-6 border-b flex-shrink-0"
                           style={{
                             borderColor: `rgba(${theme.primary}, ${
                               currentMode === "dark" ? "0.2" : "0.15"
                             })`,
                           }}
                         >
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-3 sm:gap-4">
                             {avatarSrc ? (
                               <Avatar
-                                className="h-16 w-16"
+                                className="h-14 w-14 sm:h-16 sm:w-16 flex-shrink-0"
                                 style={{
                                   border: `2px solid rgba(${theme.primary}, 0.3)`,
                                 }}
@@ -1924,7 +1926,7 @@ function DashboardContent({
                               </Avatar>
                             ) : (
                               <div
-                                className="w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-bold"
+                                className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white text-lg sm:text-xl font-bold flex-shrink-0"
                                 style={{
                                   background: `linear-gradient(135deg, rgba(${theme.primary}, 1), rgba(${theme.primaryDark}, 1))`,
                                   border: `2px solid rgba(${theme.primary}, 0.3)`,
@@ -1935,7 +1937,7 @@ function DashboardContent({
                             )}
                             <div className="flex-1 min-w-0">
                               <SheetTitle
-                                className="text-lg text-start font-semibold truncate max-w-full"
+                                className="text-base sm:text-lg text-start font-semibold truncate max-w-full"
                                 style={{
                                   color: `rgba(${mode.text.primary}, 1)`,
                                 }}
@@ -1974,19 +1976,19 @@ function DashboardContent({
 
                         {/* Scrollable Content */}
                         <div className="flex-1 overflow-y-auto sidebar-scrollbar">
-                          <div className="px-6 py-3 flex gap-3 items-center ">
+                          <div className="px-4 sm:px-6 py-3 flex gap-2 sm:gap-3 items-center">
                             <div
                               className={cn(
-                                "flex rounded-full p-3 items-center",
+                                "flex rounded-full p-2 sm:p-3 items-center flex-shrink-0",
                                 currentMode === "light"
                                   ? "bg-[#D8C3FF] text-purple-600"
                                   : "bg-[#FFFFFF42] text-white"
                               )}
                             >
-                              <Mail className="w-5 h-5" />
+                              <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
                             </div>
                             <p
-                              className="text-md truncate max-w-full"
+                              className="text-md truncate max-w-full min-w-0"
                               style={{
                                 color: `rgba(${mode.text.secondary}, 1)`,
                               }}
@@ -2010,16 +2012,16 @@ function DashboardContent({
                                 </h3>
 
                                 <div
-                                  className="flex justify-between items-center border border-[#7F39EC] rounded-lg bg-[#D9C0FF26] px-4 py-3"
+                                  className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 border border-[#7F39EC] rounded-lg bg-[#D9C0FF26] px-3 sm:px-4 py-3"
                                   // style={{
                                   //   background: `linear-gradient(135deg, rgba(${theme.primary}, 0.2), rgba(${theme.primaryDark}, 0.2))`,
                                   //   borderColor: `rgba(${theme.primary}, 0.3)`,
                                   // }}
                                 >
-                                  <div className="flex items-center justify-between">
+                                  <div className="flex items-center min-w-0">
                                     <div
                                       className={cn(
-                                        "flex rounded-full p-3 items-center mr-2.5",
+                                        "flex rounded-full p-2 sm:p-3 items-center mr-2 sm:mr-2.5 flex-shrink-0",
                                         currentMode === "light"
                                           ? "bg-[#D8C3FF] text-purple-600"
                                           : "bg-[#FFFFFF42] text-white"
@@ -2028,11 +2030,11 @@ function DashboardContent({
                                       //   backgroundColor: `rgba(${theme.primary}, 0.3)`,
                                       // }}
                                     >
-                                      <Trophy className="h-5 w-5" />
+                                      <Trophy className="h-4 w-4 sm:h-5 sm:w-5" />
                                     </div>
-                                    <div>
+                                    <div className="min-w-0">
                                       <div
-                                        className="font-semibold"
+                                        className="font-semibold truncate"
                                         style={{
                                           color: `rgba(${mode.text.primary}, 1)`,
                                         }}
@@ -2061,7 +2063,7 @@ function DashboardContent({
                                       onClick={() =>
                                         setProfileSidebarOpen(false)
                                       }
-                                      className="bg-[#6C43D0] text-white text-xs px-3 py-2 rounded-xl transition"
+                                      className="bg-[#6C43D0] text-white text-xs px-3 py-2 rounded-xl transition self-start sm:self-auto whitespace-nowrap"
                                       // style={{
                                       //   color: `rgba(${theme.primary}, 1)`,
                                       // }}
@@ -2094,7 +2096,7 @@ function DashboardContent({
                                 <Link
                                   href="/dashboard/profile"
                                   onClick={() => setProfileSidebarOpen(false)}
-                                  className="flex justify-between items-center border border-[#7F39EC] rounded-lg bg-[#D9C0FF26] px-4 py-3"
+                                  className="flex justify-between items-center border border-[#7F39EC] rounded-lg bg-[#D9C0FF26] px-3 sm:px-4 py-3"
                                   // style={{
                                   //   backgroundColor: `rgba(${mode.background.secondary}, 0.3)`,
                                   //   borderColor: `rgba(${theme.primary}, 0.2)`,
@@ -2118,23 +2120,23 @@ function DashboardContent({
                                     // }}
 
                                     className={cn(
-                                      "flex rounded-full p-3 items-center mr-2.5",
+                                      "flex rounded-full p-2 sm:p-3 items-center mr-2 sm:mr-2.5 flex-shrink-0",
                                       currentMode === "light"
                                         ? "bg-[#D8C3FF] text-purple-600"
                                         : "bg-[#FFFFFF42] text-white"
                                     )}
                                   >
                                     <User
-                                      className="h-5 w-5"
+                                      className="h-4 w-4 sm:h-5 sm:w-5"
                                       // style={{
                                       //   color: `rgba(${theme.primary}, 1)`,
                                       // }}
                                     />
                                   </div>
-                                  <div className="flex-1">
+                                  <div className="flex-1 min-w-0">
                                     <div
                                       className={cn(
-                                        "font-medium text-md",
+                                        "font-medium text-md truncate",
                                         currentMode === "light"
                                           ? "text-black"
                                           : "text-white"
@@ -2160,7 +2162,7 @@ function DashboardContent({
                                     setProfileSidebarOpen(false);
                                     setSettingsPanelOpen(true);
                                   }}
-                                  className="w-full flex justify-between items-center border border-[#7F39EC] rounded-lg bg-[#D9C0FF26] px-4 py-3"
+                                  className="w-full flex justify-between items-center border border-[#7F39EC] rounded-lg bg-[#D9C0FF26] px-3 sm:px-4 py-3"
                                   // style={{
                                   //   backgroundColor: `rgba(${mode.background.secondary}, 0.3)`,
                                   //   borderColor: `rgba(${theme.primary}, 0.2)`,
@@ -2179,7 +2181,7 @@ function DashboardContent({
                                 >
                                   <div
                                     className={cn(
-                                      "flex rounded-full p-3 items-center mr-2.5",
+                                      "flex rounded-full p-2 sm:p-3 items-center mr-2 sm:mr-2.5 flex-shrink-0",
                                       currentMode === "light"
                                         ? "bg-[#D8C3FF] text-purple-600"
                                         : "bg-[#FFFFFF42] text-white"
@@ -2189,16 +2191,16 @@ function DashboardContent({
                                     // }}
                                   >
                                     <Settings
-                                      className="h-5 w-5"
+                                      className="h-4 w-4 sm:h-5 sm:w-5"
                                       // style={{
                                       //   color: `rgba(${theme.primary}, 1)`,
                                       // }}
                                     />
                                   </div>
-                                  <div className="flex-1 text-left">
+                                  <div className="flex-1 text-left min-w-0">
                                     <div
                                       className={cn(
-                                        "font-medium text-md",
+                                        "font-medium text-md leading-tight",
                                         currentMode === "light"
                                           ? "text-black"
                                           : "text-white"
@@ -2282,7 +2284,7 @@ function DashboardContent({
 
                         {/* Footer - Sign Out */}
                         <div
-                          className="p-6 border-t flex-shrink-0"
+                          className="p-4 sm:p-6 border-t flex-shrink-0"
                           style={{
                             borderColor: `rgba(${theme.primary}, ${
                               currentMode === "dark" ? "0.2" : "0.15"
@@ -2292,7 +2294,7 @@ function DashboardContent({
                           <Button
                             onClick={handleSignOut}
                             variant="ghost"
-                            className="w-full border-[#E50000] bg-[#A8000014] hover:bg-[#A8000014] text-black justify-start gap-3 p-3 h-auto border transition-all duration-300"
+                            className="w-full border-[#E50000] bg-[#A8000014] hover:bg-[#A8000014] text-black justify-start gap-2 sm:gap-3 p-2.5 sm:p-3 h-auto border transition-all duration-300"
                             // style={{
                             //   backgroundColor: "rgba(244, 63, 94, 0.2)",
                             //   borderColor: "rgba(244, 63, 94, 0.2)",
@@ -2316,22 +2318,22 @@ function DashboardContent({
                             // }}
                           >
                             <div
-                              className="w-10 h-10 bg-[#FF323224] rounded-lg flex items-center justify-center"
+                              className="w-9 h-9 sm:w-10 sm:h-10 bg-[#FF323224] rounded-lg flex items-center justify-center flex-shrink-0"
                               // style={{
                               //   backgroundColor: "rgba(244, 63, 94, 0.2)",
                               // }}
                             >
                               <LogOut
-                                className="h-5 w-5"
+                                className="h-4 w-4 sm:h-5 sm:w-5"
                                 style={{
                                   color: "rgb(244, 63, 94)",
                                 }}
                               />
                             </div>
-                            <div className="flex-1 text-left">
+                            <div className="flex-1 text-left min-w-0">
                               <div
                                 className={cn(
-                                  "text-md font-semibold",
+                                  "text-sm sm:text-md font-semibold",
                                   currentMode === "light"
                                     ? "text-black"
                                     : "text-white"
