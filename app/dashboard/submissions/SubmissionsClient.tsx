@@ -1346,25 +1346,225 @@ export default function SubmissionsClient({
 
       {/* Contest Submissions Modal */}
       <Dialog open={!!selectedContestGroup} onOpenChange={(open) => !open && setSelectedContestGroup(null)} isdark={isDark}>
-        <DialogContent className={cn("max-w-4xl max-h-[90vh] overflow-y-auto scrollbar-thin", isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200")}>
+        <DialogContent className={cn("max-w-2xl max-h-[85vh] overflow-y-auto scrollbar-thin", isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200")}>
           <DialogHeader>
-            <DialogTitle className={cn("text-2xl font-black", isDark ? "text-white" : "text-slate-900")}>
+            <DialogTitle className={cn("text-xl font-black", isDark ? "text-white" : "text-slate-900")}>
               {selectedContestGroup?.contest?.title || "Contest Submissions"}
             </DialogTitle>
-            <DialogDescription className={cn("text-[14px]", isDark ? "text-slate-400" : "text-slate-500")}>
+            <DialogDescription className={cn("text-[13px]", isDark ? "text-slate-400" : "text-slate-500")}>
               Showing all {selectedContestGroup?.submissions?.length} submissions for this contest.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-6 mt-4">
-            {selectedContestGroup?.submissions?.map((submission: any) => (
-              <div key={submission.id} className="transform scale-[0.98] transition-transform hover:scale-100">
-                {renderSubmissionCard(submission)}
-              </div>
-            ))}
+          <div className="flex flex-col gap-4 mt-4">
+            {selectedContestGroup?.submissions?.map((submission: SubmissionWithContest) => {
+              const contest = submission.contests;
+              const cpmConfig =
+                contest?.contest_type === "cpm" &&
+                  contest.contest_based_details &&
+                  typeof contest.contest_based_details === "object" &&
+                  contest.contest_based_details !== null &&
+                  "cpm_contest" in contest.contest_based_details
+                  ? (contest.contest_based_details.cpm_contest as unknown as CpmContestDetails)
+                  : null;
+              const views = submission.views ?? 0;
+              const contestId = contest?.id;
+              const isEnded = contest?.end_date ? new Date(contest.end_date) < new Date() : false;
+              const displayStatus = getDisplayStatus(submission);
+              const statusStyles = getStatusBadgeStyles(submission.status, contest?.end_date);
+              const rejectionDetails = submission.status === "rejected" ? getFullRejectionDetails(submission.metadata) : null;
+              const systemNote = rejectionDetails?.reason ? REJECTION_REASON_DESCRIPTIONS[rejectionDetails.reason] : null;
+              const displayNote = rejectionDetails?.additionalNotes || systemNote;
+
+              // Thumbnail
+              const meta = submission.metadata as any;
+              const bestThumbnail = submission.video_thumbnail_url ||
+                (submission as any).thumbnail_url ||
+                (submission as any).thumbnail ||
+                meta?.video_thumbnail_url ||
+                meta?.thumbnail_url ||
+                meta?.thumbnail ||
+                meta?.display_url ||
+                meta?.thumbnail_src ||
+                meta?.image_url ||
+                meta?.cover_image_url ||
+                meta?.cover ||
+                meta?.video?.cover ||
+                meta?.shortcode_media?.display_url ||
+                meta?.image_versions2?.candidates?.[0]?.url ||
+                meta?.candidates?.[0]?.url ||
+                meta?.video_details?.thumbnail_url;
+
+              // Earnings
+              let earningsDisplay: { label: string; amount: string; color: string } | null = null;
+              if (contest?.contest_type === "cpm") {
+                let effectiveViews = views;
+                if (cpmConfig?.min_views != null && views < cpmConfig.min_views) effectiveViews = 0;
+                else if (cpmConfig?.max_views != null && views > cpmConfig.max_views) effectiveViews = cpmConfig.max_views;
+                const amount = (effectiveViews * (cpmConfig?.cpm_rate_usd || 0)) / 1000;
+                const isPaid = submission.status === "paid" || (submission as any).paid === true;
+                earningsDisplay = {
+                  label: isPaid ? "Paid" : isEnded ? "Final Earnings" : "Estimated Earnings",
+                  amount: amount.toFixed(2),
+                  color: isPaid ? "text-green-500" : isDark ? "text-emerald-400" : "text-emerald-600",
+                };
+              } else {
+                const data = calculateLeaderboardEarnings(submission, contest);
+                if (data.label === "check_leaderboard") {
+                  earningsDisplay = { label: "Leaderboard Position", amount: "Check Ranking", color: isDark ? "text-blue-400" : "text-blue-600" };
+                } else {
+                  let color = isDark ? "text-emerald-400" : "text-emerald-600";
+                  if (data.label === "No Prize Won" || data.label === "Submission Rejected") color = "text-red-500";
+                  else if (data.label === "Paid") color = "text-green-500";
+                  earningsDisplay = { label: data.label, amount: data.amount.toFixed(2), color };
+                }
+              }
+              const bonusPaid = (submission as any).bonus_paid === true;
+              const bonusAmountCents = (submission as any).bonus_amount || 0;
+              const bonusAmountDollars = centsToDollars(bonusAmountCents).toFixed(2);
+              const bonusLabel = bonusPaid ? "Bonus Won" : "Estimated Bonus";
+
+              const isInstagram = (submission.platform || "").toLowerCase() === "instagram";
+              const isBroken = !!brokenThumbs[submission.id];
+              const hasThumb = !!bestThumbnail;
+
+              return (
+                <div
+                  key={submission.id}
+                  className={cn(
+                    "rounded-[14px] border overflow-hidden",
+                    isDark ? "bg-[#1e293b] border-slate-700" : "bg-white border-slate-200"
+                  )}
+                >
+                  {/* ── SECTION 1: Thumbnail banner ── */}
+                  <div className="relative w-full h-[160px] bg-slate-100 dark:bg-slate-900">
+                    {isInstagram && (!hasThumb || isBroken) ? (
+                      <img src="/instagram-poster.svg" alt="Instagram content" className="absolute inset-0 w-full h-full object-cover" />
+                    ) : hasThumb && !isBroken ? (
+                      <img
+                        src={bestThumbnail}
+                        alt="Thumbnail"
+                        referrerPolicy="no-referrer"
+                        className="absolute inset-0 w-full h-full object-cover"
+                        onError={() => setBrokenThumbs((prev) => ({ ...prev, [submission.id]: true }))}
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-800/30">
+                        <Video className="h-12 w-12 text-slate-300 dark:text-slate-600" />
+                      </div>
+                    )}
+                    {/* Gradient overlay for readability */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    {/* Platform badge – top left */}
+                    <div className="absolute top-3 left-3 px-2 py-1 bg-black/75 backdrop-blur-sm rounded text-[10px] font-bold text-white uppercase tracking-wider">
+                      {submission.platform || "Video"}
+                    </div>
+                    {/* Status badge – top right */}
+                    <span className={cn(
+                      "absolute top-3 right-3 inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border",
+                      statusStyles.bg, statusStyles.text, statusStyles.border
+                    )}>
+                      {displayStatus}
+                    </span>
+                  </div>
+
+                  {/* ── SECTION 2: Title row ── */}
+                  <div className={cn("px-4 pt-3 pb-3 border-b", isDark ? "border-slate-700" : "border-slate-100")}>
+                    <h4 className={cn("text-[15px] font-bold leading-snug", isDark ? "text-white" : "text-slate-900")}>
+                      {contest?.title || "Untitled Contest"}
+                    </h4>
+                  </div>
+
+                  {/* ── SECTION 3: Meta chips row ── */}
+                  <div className={cn("px-4 py-3 flex items-center gap-2 flex-wrap border-b", isDark ? "border-slate-700" : "border-slate-100")}>
+                    <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold", isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600")}>
+                      📅 {submission.formatted_created_at || "Date N/A"}
+                    </span>
+                    <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase", isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600")}>
+                      🏷️ {contest?.contest_type || "N/A"}
+                    </span>
+                    <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold", isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600")}>
+                      👁️ {views.toLocaleString()} Views
+                    </span>
+                  </div>
+
+                  {/* ── SECTION 4: Earnings grid ── */}
+                  <div className={cn("px-4 py-3 grid grid-cols-2 gap-3 border-b", isDark ? "border-slate-700" : "border-slate-100")}>
+                    <div className={cn("rounded-[10px] p-3", isDark ? "bg-slate-800/60" : "bg-slate-50")}>
+                      <p className={cn("text-[10px] font-black uppercase tracking-widest mb-1", isDark ? "text-slate-500" : "text-slate-400")}>
+                        {earningsDisplay?.label || "Estimated Earnings"}
+                      </p>
+                      <p className={cn("text-[16px] font-black", earningsDisplay?.color || (isDark ? "text-emerald-400" : "text-emerald-600"))}>
+                        {earningsDisplay?.amount === "Check Ranking" ? (
+                          <Link href={`/dashboard/leaderboard?contestId=${contestId}`} className="underline hover:opacity-80 transition-opacity text-[13px]">
+                            Check Ranking <ExternalLink className="inline h-3 w-3 ml-1" />
+                          </Link>
+                        ) : `$${earningsDisplay?.amount || "0.00"} USD`}
+                      </p>
+                    </div>
+                    <div className={cn("rounded-[10px] p-3", isDark ? "bg-slate-800/60" : "bg-slate-50")}>
+                      <p className={cn("text-[10px] font-black uppercase tracking-widest mb-1", isDark ? "text-slate-500" : "text-slate-400")}>
+                        {bonusLabel}
+                      </p>
+                      <p className={cn("text-[16px] font-black", bonusPaid ? "text-green-500" : isDark ? "text-slate-300" : "text-slate-600")}>
+                        ${bonusAmountDollars} USD
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* ── SECTION 5: Rejection block (only if rejected) ── */}
+                  {submission.status === "rejected" && rejectionDetails && (
+                    <div className={cn("px-4 py-3 border-b", isDark ? "border-slate-700" : "border-slate-100")}>
+                      <div className="rounded-[10px] border-l-4 border-red-500 bg-red-500/5 px-3 py-2.5 flex flex-col gap-2">
+                        <div>
+                          <p className="text-[10px] font-black text-red-600 uppercase tracking-widest mb-0.5">Rejection Reason</p>
+                          <p className="text-[13px] font-bold text-red-700 dark:text-red-300 break-words">
+                            {rejectionDetails.reason}
+                          </p>
+                        </div>
+                        {displayNote && (
+                          <div>
+                            <p className="text-[10px] font-black text-red-600 uppercase tracking-widest mb-0.5">Note</p>
+                            <p className="text-[13px] font-medium text-red-600/80 dark:text-red-400/80 italic break-words">
+                              {displayNote}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ── SECTION 6: Action buttons ── */}
+                  <div className="px-4 py-3 flex items-center gap-2">
+                    <Button
+                      asChild
+                      size="sm"
+                      className="h-9 px-4 rounded-[8px] bg-[#4211a1] hover:bg-[#350d81] text-white text-[12px] font-bold gap-2 flex-1"
+                    >
+                      <Link href={submission.content_link || "#"} target="_blank" rel="noopener noreferrer">
+                        <Video className="w-3.5 h-3.5 shrink-0" strokeWidth={3} />
+                        
+                      </Link>
+                    </Button>
+                    {contestId && (
+                      <Button
+                        asChild
+                        size="sm"
+                        className="h-9 px-4 rounded-[8px] bg-[#4211a1] hover:bg-[#350d81] text-white text-[12px] font-bold gap-2 flex-1"
+                      >
+                        <Link href={`/dashboard/opportunities/${contestId}`}>
+                          <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={3} />
+                          
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="flex justify-end mt-6">
+          <div className="flex justify-end mt-4">
             <Button
               variant="ghost"
               className={cn("rounded-full font-bold", isDark ? "text-white hover:bg-slate-800" : "text-slate-600 hover:bg-slate-100")}
