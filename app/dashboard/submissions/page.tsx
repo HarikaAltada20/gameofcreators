@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import SubmissionsClient from "./SubmissionsClient";
-import { RouteGuard } from "@/components/guards/RouteGuard";
 import { SubmissionWithContest } from "@/types/supabase";
 
 export default async function SubmissionsPage() {
@@ -33,7 +32,7 @@ export default async function SubmissionsPage() {
     redirect("/dashboard");
   }
 
-  // Simplified query - get only basic submission data first
+  // 1. Fetch submissions first
   const { data: submissionsData, error: submissionsError } = await supabase
     .from("submissions")
     .select("*")
@@ -43,55 +42,75 @@ export default async function SubmissionsPage() {
   if (submissionsError) {
     console.error("Error fetching submissions:", submissionsError.message);
     return (
-      // <RouteGuard allowedUserTypes={['creator']} fallbackPath="/dashboard/contests">
-        <SubmissionsClient initialSubmissions={[]} fetchError={submissionsError.message} />
-      // </RouteGuard>
+      <SubmissionsClient initialSubmissions={[]} fetchError={submissionsError.message} />
     );
   }
 
   const submissionsToFormat = submissionsData || [];
+  const contestsMap = new Map();
 
-  // Get contest data using the simplest possible query
-  let contestsData: any[] = [];
-  try {
+  // 2. Fetch contests using the "contests_with_status" view (same as Opportunities page)
+  // This view correctly calculates lifecycle status (Active, Upcoming, etc.)
+  if (submissionsToFormat.length > 0) {
     const contestIds = [...new Set(submissionsToFormat.map(sub => sub.contest_id).filter(Boolean))];
 
     if (contestIds.length > 0) {
-      const { data: fetchedContests } = await supabase
-        .from("contests")
-        .select("id, title, contest_type, contest_based_details, end_date, post_contest_status")
+      // First, get the contest data from the primary view
+      const { data: fetchedContests, error: contestError } = await supabase
+        .from("contests_with_status")
+        .select(`
+          *,
+          contest_based_details
+        `)
         .in("id", contestIds);
 
-      contestsData = fetchedContests || [];
+      if (fetchedContests) {
+        // 3. Manually fetch brand data (Users/Profiles) and merge them
+        // This is more reliable than joining views which can sometimes return null nodes
+        const advertiserIds = [...new Set(fetchedContests.map(c => c.advertiser_id).filter(Boolean))];
+
+        const [{ data: brandUsers }, { data: brandProfiles }] = await Promise.all([
+          supabase.from("users").select("id, profile_picture_url").in("id", advertiserIds),
+          supabase.from("advertiser_profiles").select("id, company_name").in("id", advertiserIds)
+        ]);
+
+        fetchedContests.forEach(contest => {
+          const mergedContest = {
+            ...contest,
+            // Add nested objects expected by the component logic
+            users: brandUsers?.find(u => u.id === contest.advertiser_id) || null,
+            advertiser_profiles: brandProfiles?.find(p => p.id === contest.advertiser_id) || null,
+            // Ensure status fallback for the frontend logic
+            status: contest.status || "active"
+          };
+          contestsMap.set(contest.id, mergedContest);
+        });
+      }
     }
-  } catch (error) {
-    console.warn("Could not fetch contest details:", error);
-    // Continue without contest data if there's an error
   }
 
-  // Create a map of contests for quick lookup
-  const contestsMap = new Map();
-  contestsData.forEach(contest => {
-    contestsMap.set(contest.id, contest);
+  // 4. Map everything back to submissions
+  const formattedSubmissions = submissionsToFormat.map(sub => {
+    // Crucial: some IDs might be stored as strings but the map might have them as UUIDs
+    const contestIdKey = sub.contest_id;
+    const contestObj = contestIdKey ? contestsMap.get(contestIdKey) : null;
+
+    return {
+      ...sub,
+      contests: contestObj || null,
+      formatted_created_at: sub.created_at
+        ? new Date(sub.created_at).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        })
+        : 'Date N/A'
+    };
   });
 
-  const formattedSubmissions = submissionsToFormat.map(sub => ({
-    ...sub,
-    contests: sub.contest_id ? contestsMap.get(sub.contest_id) || null : null,
-    formatted_created_at: sub.created_at
-      ? new Date(sub.created_at).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      })
-      : 'Date N/A'
-  }));
-
   return (
-    // <RouteGuard allowedUserTypes={['creator']} fallbackPath="/dashboard/contests">
-      <SubmissionsClient
-        initialSubmissions={(formattedSubmissions as SubmissionWithContest[]) || []}
-      />
-    // </RouteGuard>
+    <SubmissionsClient
+      initialSubmissions={(formattedSubmissions as SubmissionWithContest[]) || []}
+    />
   );
 }

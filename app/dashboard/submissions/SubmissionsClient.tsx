@@ -33,17 +33,25 @@ import {
   EnhancedTabsList as TabsList,
   EnhancedTabsTrigger as TabsTrigger,
 } from "@/components/ui/enhanced-tabs";
-import { ExternalLink, Filter, Video, AlertCircle, Info, ArrowRight, Search, Layers, Clock, CheckCircle2, XCircle, History, DollarSign, Menu, MoreVertical, Eye } from "lucide-react";
+import { ExternalLink, Filter, Video, AlertCircle, Info, ArrowRight, Search, Layers, Clock, CheckCircle2, XCircle, History, DollarSign, Menu, MoreVertical, Eye, Trophy, TrendingUp, Coins } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { centsToDollars } from "@/lib/currency-utils";
 import { getFullRejectionDetails } from "@/lib/submission-metadata";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon } from "lucide-react";
 import { subDays, subWeeks, subMonths, subYears, startOfToday, format } from "date-fns";
 import { DateRange } from "react-day-picker";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 // Map human-readable rejection reason labels to their descriptions (new canonical set only)
 const REJECTION_REASON_DESCRIPTIONS: Record<string, string> = {
@@ -139,7 +147,7 @@ const SubmissionActionButtons = ({ contentLink, contestId }: { contentLink: stri
   return (
     <div
       ref={containerRef}
-      className="flex flex-col lg:flex-row items-center gap-[10px] w-full lg:w-auto self-end lg:mb-1"
+      className="flex flex-col lg:flex-row items-center gap-[10px] w-full lg:w-auto lg:justify-self-end self-end lg:mb-1"
     >
       <div className="flex flex-col lg:flex-row gap-[10px] items-center w-full lg:w-auto">
         {/* View Content Button */}
@@ -208,6 +216,8 @@ export default function SubmissionsClient({
   const [activeSearch, setActiveSearch] = useState("");
   const [mode, setMode] = useState<"light" | "dark">("light");
   const [brokenThumbs, setBrokenThumbs] = useState<Record<string, boolean>>({});
+  const [selectedContestGroup, setSelectedContestGroup] = useState<any>(null);
+
 
   // Read mode from data attribute
   useEffect(() => {
@@ -279,6 +289,8 @@ export default function SubmissionsClient({
     setAllSubmissions(initialSubmissions);
     setFilteredSubmissions(initialSubmissions);
   }, [initialSubmissions]);
+
+
 
   useEffect(() => {
     let submissions = [...allSubmissions];
@@ -469,6 +481,64 @@ export default function SubmissionsClient({
     setFilteredSubmissions(submissions);
   }, [allSubmissions, contestTypeFilter, statusFilter, platformFilter, activeSearch, sortOrder, dateFilter, dateRange]);
 
+  const groupedContests = useMemo(() => {
+    const groups: Record<string, {
+      id: string;
+      contest: any;
+      submissions: SubmissionWithContest[];
+      totalViews: number;
+      totalEarnings: number;
+      totalBonus: number;
+      videoCount: number;
+    }> = {};
+
+    console.log("DEBUG: groupedContests computing with", filteredSubmissions.length, "submissions");
+    filteredSubmissions.forEach((sub, idx) => {
+      if (idx === 0) console.log("DEBUG: Sample submission:", sub);
+      const contestId = sub.contest_id || "unknown";
+      if (!groups[contestId]) {
+        groups[contestId] = {
+          id: contestId,
+          contest: sub.contests,
+          submissions: [],
+          totalViews: 0,
+          totalEarnings: 0,
+          totalBonus: 0,
+          videoCount: 0,
+        };
+      }
+      groups[contestId].submissions.push(sub);
+      groups[contestId].videoCount += 1;
+      groups[contestId].totalViews += sub.views || 0;
+      groups[contestId].totalEarnings += sub.earnings || 0;
+      groups[contestId].totalBonus += sub.bonus_amount || 0;
+    });
+
+    return Object.values(groups).sort((a, b) => {
+      const latestA = Math.max(
+        ...a.submissions.map((s) => new Date(s.created_at).getTime())
+      );
+      const latestB = Math.max(
+        ...b.submissions.map((s) => new Date(s.created_at).getTime())
+      );
+      return latestB - latestA;
+    });
+  }, [filteredSubmissions]);
+
+  const stats = useMemo(() => {
+    const contests = new Set(allSubmissions.map(s => s.contest_id).filter(Boolean));
+    const totalViews = allSubmissions.reduce((sum, s) => sum + (s.views || 0), 0);
+    const totalEarnings = allSubmissions.reduce((sum, s) => sum + (s.earnings || 0), 0);
+    const totalBonus = allSubmissions.reduce((sum, s) => sum + (s.bonus_amount || 0), 0);
+
+    return {
+      contests: contests.size,
+      views: totalViews,
+      earnings: totalEarnings,
+      bonus: totalBonus
+    };
+  }, [allSubmissions]);
+
   const handleSearch = () => {
     setActiveSearch(searchTerm);
   };
@@ -479,17 +549,21 @@ export default function SubmissionsClient({
     }
   };
 
-  const getStatusBadgeColor = (
+  const getStatusBadgeStyles = (
     status: SubmissionWithContest["status"] | null,
     contestEndDate?: string | null
-  ) => {
+  ): { bg: string; text: string; border: string } => {
+    if (status === "rejected")
+      return { bg: "bg-red-500/15", text: "text-red-500", border: "border-red-500/40" };
+    if (status === "paid")
+      return { bg: "bg-green-500/15", text: "text-green-500", border: "border-green-500/40" };
+    if (status === "verified")
+      return { bg: "bg-blue-500/15", text: "text-blue-400", border: "border-blue-500/40" };
+    if (status === "pending")
+      return { bg: "bg-yellow-500/15", text: "text-yellow-400", border: "border-yellow-500/40" };
     if (contestEndDate && new Date(contestEndDate) < new Date())
-      return "bg-gray-500"; // Ended
-    if (status === "verified") return "bg-green-500";
-    if (status === "pending") return "bg-yellow-500";
-    if (status === "rejected") return "bg-red-500";
-    if (status === "paid") return "bg-blue-500";
-    return "bg-gray-400"; // Default or unknown
+      return { bg: "bg-gray-500/15", text: "text-gray-400", border: "border-gray-500/40" };
+    return { bg: "bg-gray-500/15", text: "text-gray-400", border: "border-gray-500/40" };
   };
 
   // Helper function to calculate leaderboard earnings
@@ -648,17 +722,81 @@ export default function SubmissionsClient({
     const contestId = contest?.id;
     const isEnded = contest?.end_date ? new Date(contest.end_date) < new Date() : false;
     const rejectionDetails = submission.status === "rejected" ? getFullRejectionDetails(submission.metadata) : null;
+    const systemNote = rejectionDetails?.reason ? REJECTION_REASON_DESCRIPTIONS[rejectionDetails.reason] : null;
+    const displayNote = rejectionDetails?.additionalNotes || systemNote;
 
-    let earningsDisplay: { label: string; amount: string } | null = null;
+    let earningsDisplay: { label: string; amount: string; color: string } | null = null;
     if (contest?.contest_type === "cpm") {
       let effectiveViews = views;
       if (cpmConfig?.min_views != null && views < cpmConfig.min_views) effectiveViews = 0;
       else if (cpmConfig?.max_views != null && views > cpmConfig.max_views) effectiveViews = cpmConfig.max_views;
       const amount = (effectiveViews * (cpmConfig?.cpm_rate_usd || 0)) / 1000;
-      earningsDisplay = { label: isEnded ? "Final Earnings" : "Estimated Earnings", amount: amount.toFixed(2) };
+      const isPaid = submission.status === "paid" || (submission as any).paid === true;
+      earningsDisplay = {
+        label: isPaid ? "Paid" : isEnded ? "Final Earnings" : "Estimated Earnings",
+        amount: amount.toFixed(2),
+        color: isPaid ? "text-green-500" : isDark ? "text-emerald-400" : "text-emerald-600",
+      };
     } else {
       const data = calculateLeaderboardEarnings(submission, contest);
-      earningsDisplay = data.label !== "check_leaderboard" ? { label: data.label, amount: data.amount.toFixed(2) } : null;
+      if (data.label === "check_leaderboard") {
+        earningsDisplay = {
+          label: "Leaderboard Position",
+          amount: "Check Ranking",
+          color: isDark ? "text-blue-400" : "text-blue-600"
+        };
+      } else {
+        // Determine color based on label/status
+        let color = isDark ? "text-emerald-400" : "text-emerald-600";
+        if (data.label === "No Prize Won" || data.label === "Submission Rejected") {
+          color = "text-red-500";
+        } else if (data.label === "Paid") {
+          color = "text-green-500";
+        } else if (data.label === "No Prize Won" && data.amount === 0) {
+          color = "text-red-500";
+        }
+        earningsDisplay = { label: data.label, amount: data.amount.toFixed(2), color };
+      }
+    }
+
+    // Bonus display
+    const bonusPaid = (submission as any).bonus_paid === true;
+    const bonusAmountCents = (submission as any).bonus_amount || 0;
+    const bonusAmountDollars = centsToDollars(bonusAmountCents).toFixed(2);
+    const bonusLabel = bonusPaid ? "Bonus Won" : "Estimated Bonus";
+    const bonusColor = bonusPaid
+      ? "text-green-500"
+      : isDark ? "text-slate-300" : "text-slate-600";
+
+    // Massively expanded thumbnail detection for all social platforms (IG, TikTok, YT, Twitter)
+    const meta = submission.metadata as any;
+
+    // Log keys for the first submission to help diagnose field mismatches if any
+    if (submission === filteredSubmissions[0]) {
+      console.log("DEBUG: First submission fields:", Object.keys(submission));
+    }
+
+    // Capture the primary DB column and every possible variation from metadata (IG/TikTok/YT)
+    const bestThumbnail = submission.video_thumbnail_url ||
+      (submission as any).thumbnail_url ||
+      (submission as any).thumbnail ||
+      meta?.video_thumbnail_url ||
+      meta?.thumbnail_url ||
+      meta?.thumbnail ||
+      meta?.display_url ||
+      meta?.thumbnail_src ||
+      meta?.image_url ||
+      meta?.cover_image_url ||
+      meta?.cover ||
+      meta?.video?.cover ||
+      meta?.shortcode_media?.display_url ||
+      meta?.image_versions2?.candidates?.[0]?.url ||
+      meta?.candidates?.[0]?.url ||
+      meta?.video_details?.thumbnail_url;
+
+    // Diagnostic check for development
+    if (!bestThumbnail && meta) {
+      console.log(`[SUBMISSION-DEBUG] No thumbnail for ${submission.id}. Keys:`, Object.keys(meta));
     }
 
     return (
@@ -669,49 +807,46 @@ export default function SubmissionsClient({
           isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200"
         )}
       >
-        {/* Options Menu - Three Dots */}
-        <div className="absolute top-4 right-4 z-20">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className={cn(
-                  "h-8 w-8 p-0 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full transition-all",
-                  isDark ? "text-white" : "text-slate-900"
-                )}
-              >
-                <MoreVertical className="h-5 w-5" strokeWidth={3} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className={cn(
-              "w-40 rounded-[12px] border shadow-lg",
-              isDark ? "bg-[#1e293b] border-slate-700 text-white" : "bg-white border-slate-200 text-slate-900"
-            )}>
-              <DropdownMenuItem
-                asChild
-                className="cursor-pointer font-bold focus:bg-slate-100 dark:focus:bg-slate-800"
-              >
-                <Link href={`/dashboard/opportunities/${contestId}`} className="flex items-center gap-2">
-                  <Eye className="w-4 h-4" strokeWidth={2.5} />
-                  <span>View All</span>
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+
         {/* Column 1: Thumbnail */}
-        <div className="relative w-[280px] aspect-[4/3] rounded-[12px] overflow-hidden border border-slate-200 dark:border-slate-800 shrink-0 bg-slate-100 dark:bg-slate-900">
-          {submission.video_thumbnail_url ? (
-            <Image
-              src={submission.video_thumbnail_url}
-              alt="Thumbnail"
-              fill
-              className="object-cover"
-              onError={() => setBrokenThumbs((prev) => ({ ...prev, [submission.id]: true }))}
-            />
-          ) : (
-            <div className="flex items-center justify-center h-full"><Video className="h-10 w-10 text-slate-400" /></div>
-          )}
+        <div className="relative w-[280px] aspect-[4/3] rounded-[12px] overflow-hidden border border-slate-200 dark:border-slate-800 shrink-0 bg-slate-100 dark:bg-slate-900 group/thumb">
+          {(() => {
+            const isInstagram = (submission.platform || "").toLowerCase() === "instagram";
+            const isBroken = !!brokenThumbs[submission.id];
+            const hasThumb = !!bestThumbnail;
+            const shouldShowIgPoster = isInstagram && (!hasThumb || isBroken);
+
+            if (shouldShowIgPoster) {
+              return (
+                <img
+                  src="/instagram-poster.svg"
+                  alt="Instagram content"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              );
+            }
+
+            if (hasThumb && !isBroken) {
+              return (
+                <img
+                  src={bestThumbnail}
+                  alt="Thumbnail"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300"
+                  onError={() => setBrokenThumbs((prev) => ({ ...prev, [submission.id]: true }))}
+                />
+              );
+            }
+
+            return (
+              <div className="flex flex-col items-center justify-center h-full bg-slate-50 dark:bg-slate-800/20 gap-2">
+                <Video className="h-12 w-12 text-slate-300 dark:text-slate-700" />
+                {isBroken && (
+                  <span className="text-[10px] font-black uppercase tracking-tighter text-red-500/80">Link Expired</span>
+                )}
+              </div>
+            );
+          })()}
           <div className="absolute top-2 left-2 px-2 py-1 bg-black/80 rounded text-[10px] font-bold text-white uppercase tracking-wider">
             {submission.platform || "Video"}
           </div>
@@ -723,10 +858,20 @@ export default function SubmissionsClient({
             <h3 className={cn("text-[20px] font-bold truncate", isDark ? "text-white" : "text-slate-900")}>
               {contest?.title || "Untitled Contest"}
             </h3>
-            <Badge className={cn("text-[11px] font-bold uppercase tracking-wider h-5 px-2", getStatusBadgeColor(submission.status, contest?.end_date))}>
-              {displayStatus}
-            </Badge>
+            {(() => {
+              const styles = getStatusBadgeStyles(submission.status, contest?.end_date);
+              return (
+                <span className={cn(
+                  "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border",
+                  styles.bg, styles.text, styles.border
+                )}>
+                  {displayStatus}
+                </span>
+              );
+            })()}
           </div>
+
+
 
           <div className={cn("flex items-center gap-1.5 text-[13px] font-medium", isDark ? "text-slate-300" : "text-slate-500")}>
             <span>{submission.formatted_created_at || "Date N/A"}</span>
@@ -738,12 +883,21 @@ export default function SubmissionsClient({
 
           <div className="flex flex-col gap-1 mt-1">
             {earningsDisplay && (
-              <p className={cn("text-[15px] font-medium", isDark ? "text-emerald-400" : "text-emerald-600")}>
-                {earningsDisplay.label}: ${earningsDisplay.amount} USD
+              <p className={cn("text-[15px] font-semibold", earningsDisplay.color)}>
+                {earningsDisplay.label}: {earningsDisplay.amount === "Check Ranking" ? (
+                  <Link href={`/dashboard/leaderboard?contestId=${contestId}`} className="underline hover:opacity-80 transition-opacity">
+                    Check Ranking <ExternalLink className="inline h-3 w-3 ml-1" />
+                  </Link>
+                ) : `$${earningsDisplay.amount} USD`}
               </p>
             )}
-            <p className={cn("text-[15px] font-medium", isDark ? "text-slate-300" : "text-slate-600")}>
-              Estimated Bonus: ${centsToDollars((submission as any).bonus_amount || 0).toFixed(2)} USD
+            {!earningsDisplay && submission.status === "rejected" && (
+              <p className="text-[15px] font-semibold text-red-500">
+                No Prize Won: $0.00 USD
+              </p>
+            )}
+            <p className={cn("text-[15px] font-medium", bonusColor)}>
+              {bonusLabel}: ${bonusAmountDollars} USD
             </p>
           </div>
 
@@ -753,10 +907,10 @@ export default function SubmissionsClient({
                 <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">Rejection Reason:</span>
                 <span className="text-[14px] font-bold text-red-700 dark:text-red-300 truncate">{rejectionDetails.reason}</span>
               </div>
-              {rejectionDetails.additionalNotes && (
+              {displayNote && (
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-[11px] font-black text-red-600 uppercase tracking-widest shrink-0">Note:</span>
-                  <span className="text-[14px] font-medium text-red-600/80 dark:text-red-400/80 italic truncate">{rejectionDetails.additionalNotes}</span>
+                  <span className="text-[14px] font-medium text-red-600/80 dark:text-red-400/80 italic truncate">{displayNote}</span>
                 </div>
               )}
             </div>
@@ -769,6 +923,172 @@ export default function SubmissionsClient({
           contestId={contestId}
         />
       </div>
+    );
+  };
+
+  const renderContestGroupCard = (group: {
+    id: string;
+    contest: any;
+    submissions: SubmissionWithContest[];
+    totalViews: number;
+    totalEarnings: number;
+    totalBonus: number;
+    videoCount: number;
+  }) => {
+    const { contest, totalViews, totalEarnings, totalBonus, videoCount } = group;
+    const isEnded = contest?.end_date ? new Date(contest.end_date) < new Date() : false;
+
+    return (
+      <Card
+        key={group.id}
+        className={cn(
+          "overflow-hidden rounded-[16px] shadow-sm transition-all duration-300 border flex flex-col md:flex-row group w-full relative",
+          isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200"
+        )}
+      >
+        {/* Status Badge - Aligned with Opportunities Page */}
+        <div className="absolute top-4 right-4 z-10 flex flex-row gap-2">
+          {(contest?.status === "active" ||
+            contest?.status === "upcoming" ||
+            contest?.status === "ended") && (
+              <Badge
+                className={cn(
+                  "capitalize text-[11px] px-3 py-1 font-bold tracking-wider border rounded-full",
+                  contest.status === "active" && "bg-[#7F39EC] text-white border-[#7F39EC]",
+                  contest.status === "upcoming" && "bg-[#7F39EC] text-white border-[#7F39EC]",
+                  contest.status === "ended" && "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
+                )}
+              >
+                {contest.status === "active"
+                  ? "Live"
+                  : contest.status === "upcoming"
+                    ? "Upcoming"
+                    : contest.status === "ended"
+                      ? "Completed"
+                      : contest.status || "Unknown"}
+              </Badge>
+            )}
+          {contest?.post_contest_status === "payouts_processed" && (
+            <Badge className="font-bold capitalize text-[11px] px-3 py-1 border rounded-full bg-[#7F39EC] text-white border-[#7F39EC]">
+              Paid
+            </Badge>
+          )}
+        </div>
+
+        {/* Thumbnail Section - Corrected logic for Thumbnail vs Logo */}
+        <div className="w-full md:w-[280px] aspect-[16/9] md:aspect-square flex-shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-900 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800 relative">
+          {contest?.thumbnail_url ? (
+            <img
+              src={contest.thumbnail_url}
+              alt={contest?.title || "Contest Thumbnail"}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full bg-slate-50 dark:bg-slate-800/20 relative group-hover:bg-slate-100 dark:group-hover:bg-slate-800/40 transition-colors duration-300">
+              <Avatar className="h-24 w-24 border-4 border-white dark:border-slate-700 shadow-xl transition-transform duration-300 group-hover:scale-110">
+                {/* Fallback to advertiser logo if contest thumbnail is missing */}
+                <AvatarImage src={contest?.users?.profile_picture_url} className="object-cover" referrerPolicy="no-referrer" />
+                <AvatarFallback className="bg-slate-200 dark:bg-slate-800 text-2xl font-black text-slate-400">
+                  {contest?.title?.[0]?.toUpperCase() || group.submissions[0]?.platform?.[0]?.toUpperCase() || <Trophy className="h-10 w-10 text-slate-300" />}
+                </AvatarFallback>
+              </Avatar>
+            </div>
+          )}
+        </div>
+
+        {/* Content Section */}
+        <div className="flex-1 p-6 flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-3 flex-wrap">
+              {contest?.advertiser_profiles?.company_name && (
+                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-indigo-50/50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/50">
+                  {contest.advertiser_profiles.company_name}
+                </Badge>
+              )}
+              <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border-slate-200 dark:border-slate-800">
+                {contest?.platform || "Platform"}
+              </Badge>
+              <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border-slate-200 dark:border-slate-800">
+                {contest?.contest_type || "Type"}
+              </Badge>
+            </div>
+
+            <h3 className={cn("text-[26px] font-black leading-tight mb-2 tracking-tight transition-colors", isDark ? "text-white group-hover:text-indigo-400" : "text-slate-900 group-hover:text-[#4211a1]")}>
+              {contest?.title || (contest?.platform || group.submissions[0]?.platform || "Contest").replace(/_/g, " ").toUpperCase()}
+            </h3>
+
+            <div className="flex items-center gap-4 flex-wrap">
+              <p className={cn("text-[13px] font-semibold flex items-center gap-1.5", isDark ? "text-slate-400" : "text-slate-500")}>
+                <Clock className="w-3.5 h-3.5 text-indigo-500" />
+                {contest?.status === "upcoming"
+                  ? `Starts: ${contest?.start_date ? format(new Date(contest.start_date), "MMM d, yyyy") : 'TBA'}`
+                  : `Deadline: ${contest?.end_date ? format(new Date(contest.end_date), "MMM d, yyyy") : 'No deadline'}`}
+              </p>
+              {contest?.advertiser_profiles?.company_name && (
+                <p className={cn("text-[13px] font-medium flex items-center gap-1.5", isDark ? "text-slate-500" : "text-slate-400")}>
+                  <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                  by <span className="font-bold text-indigo-500">{contest.advertiser_profiles.company_name}</span>
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Stats Grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <Video className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-bold uppercase tracking-wider">Videos</span>
+              </div>
+              <p className={cn("text-[16px] font-black", isDark ? "text-white" : "text-slate-900")}>
+                {videoCount}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <DollarSign className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-bold uppercase tracking-wider">Earned</span>
+              </div>
+              <p className={cn("text-[16px] font-black text-green-500")}>
+                ${centsToDollars(totalEarnings)}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <Coins className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-bold uppercase tracking-wider">Bonus</span>
+              </div>
+              <p className={cn("text-[16px] font-black text-purple-500")}>
+                ${centsToDollars(totalBonus)}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span className="text-[10px] font-bold uppercase tracking-wider">Views</span>
+              </div>
+              <p className={cn("text-[16px] font-black", isDark ? "text-white" : "text-slate-900")}>
+                {totalViews.toLocaleString()}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full h-8 px-4 text-[12px] font-bold border-slate-200 dark:border-slate-700 transition-all hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => setSelectedContestGroup(group)}
+            >
+              View Submission
+            </Button>
+          </div>
+        </div>
+      </Card>
     );
   };
 
@@ -825,6 +1145,31 @@ export default function SubmissionsClient({
             <Link href="/dashboard/opportunities">Find Opportunities</Link>
           </Button>
         </div>
+      </div>
+
+      {/* Quick Stats Summary */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: "Submitted to", value: stats.contests, sub: "Contests", icon: Trophy, color: "text-blue-500" },
+          { label: "Viral Views", value: stats.views.toLocaleString(), sub: "Total", icon: TrendingUp, color: "text-indigo-500" },
+          { label: "Cash Earned", value: `$${centsToDollars(stats.earnings)}`, sub: "USD", icon: DollarSign, color: "text-green-500" },
+          { label: "Extra Bonus", value: `$${centsToDollars(stats.bonus)}`, sub: "USD", icon: Coins, color: "text-purple-500" },
+        ].map((item, idx) => (
+          <Card key={idx} className={cn("border shadow-none rounded-[16px]", isDark ? "bg-[#1e293b] border-slate-800" : "bg-white border-slate-100")}>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className={cn("p-2.5 rounded-xl shadow-sm", isDark ? "bg-slate-800" : "bg-slate-50")}>
+                <item.icon className={cn("w-5 h-5", item.color)} strokeWidth={2.5} />
+              </div>
+              <div>
+                <p className={cn("text-[10px] font-bold uppercase tracking-wider", isDark ? "text-slate-500" : "text-slate-400")}>{item.label}</p>
+                <div className="flex items-baseline gap-1.5 leading-none mt-0.5">
+                  <h3 className={cn("text-[18px] font-black", isDark ? "text-white" : "text-slate-900")}>{item.value}</h3>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase">{item.sub}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Filters Row */}
@@ -915,7 +1260,7 @@ export default function SubmissionsClient({
                 >
                   <CalendarIcon className="mr-2 h-4 w-4 opacity-70" strokeWidth={3} />
                   {dateRange?.from ? (
-                    dateRange.to ? (
+                    dateRange?.to ? (
                       <>
                         {format(dateRange.from, "LLL dd, y")} -{" "}
                         {format(dateRange.to, "LLL dd, y")}
@@ -983,22 +1328,7 @@ export default function SubmissionsClient({
         <TabsContent value={statusFilter} className="mt-0">
           <div className="grid gap-6">
             {viewMode === "contest" ? (
-              Object.entries(
-                filteredSubmissions.reduce((acc, sub) => {
-                  const title = sub.contests?.title || "Unknown Contest";
-                  if (!acc[title]) acc[title] = [];
-                  acc[title].push(sub);
-                  return acc;
-                }, {} as Record<string, typeof filteredSubmissions>)
-              ).map(([title, subs]) => (
-                <div key={title} className="flex flex-col gap-4">
-                  <div className={cn("flex items-center gap-4 py-2 border-b", isDark ? "border-slate-800" : "border-slate-100")}>
-                    <h2 className={cn("text-[18px] font-bold uppercase tracking-tight", isDark ? "text-white" : "text-slate-900")}>{title}</h2>
-                    <Badge variant="secondary" className="rounded-full px-3">{subs.length} items</Badge>
-                  </div>
-                  <div className="grid gap-6">{subs.map(renderSubmissionCard)}</div>
-                </div>
-              ))
+              groupedContests.map((group) => renderContestGroupCard(group))
             ) : (
               filteredSubmissions.map(renderSubmissionCard)
             )}
@@ -1013,6 +1343,38 @@ export default function SubmissionsClient({
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Contest Submissions Modal */}
+      <Dialog open={!!selectedContestGroup} onOpenChange={(open) => !open && setSelectedContestGroup(null)} isdark={isDark}>
+        <DialogContent className={cn("max-w-4xl max-h-[90vh] overflow-y-auto scrollbar-thin", isDark ? "bg-[#0f172a] border-slate-800" : "bg-white border-slate-200")}>
+          <DialogHeader>
+            <DialogTitle className={cn("text-2xl font-black", isDark ? "text-white" : "text-slate-900")}>
+              {selectedContestGroup?.contest?.title || "Contest Submissions"}
+            </DialogTitle>
+            <DialogDescription className={cn("text-[14px]", isDark ? "text-slate-400" : "text-slate-500")}>
+              Showing all {selectedContestGroup?.submissions?.length} submissions for this contest.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-6 mt-4">
+            {selectedContestGroup?.submissions?.map((submission: any) => (
+              <div key={submission.id} className="transform scale-[0.98] transition-transform hover:scale-100">
+                {renderSubmissionCard(submission)}
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-end mt-6">
+            <Button
+              variant="ghost"
+              className={cn("rounded-full font-bold", isDark ? "text-white hover:bg-slate-800" : "text-slate-600 hover:bg-slate-100")}
+              onClick={() => setSelectedContestGroup(null)}
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

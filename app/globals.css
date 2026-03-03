@@ -311,78 +311,35 @@ body {
 /* Common row */
 .scroll-row {
   display: flex;
-}
-
-@import url('https://fonts.googleapis.com/css?family=Source+Code+Pro:200,900');
-
-/* Action Buttons (View Content / View Contest) */
-.btn-action-purple {
-  position: relative;
-  height: 40px !important;
-  min-width: 160px;
-  background-color: #4A00BE !important;
-  /* Matched to Find Opportunities color */
-  color: white !important;
-  border: none !important;
-  border-radius: 8px !important;
-  font-family: inherit;
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 14px !important;
-  cursor: pointer;
-  z-index: 1;
-  overflow: hidden;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease !important;
-}
-
-.btn-action-purple:hover {
-  background-color: #3B0099 !important;
-  /* Slightly darker on hover */
-  transform: translateY(-1px);
-}
-
-/* Status Filter Tab Styles - Pop & Pale Purple Hover */
-.btn-status-tab {
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-  position: relative;
-}
-
-/* Light Mode Hover: White Background -> Pale Purple Background */
-.btn-status-tab:not([data-state="active"]):hover {
-  background-color: #9188ae !important;
-  color: white !important;
-  transform: translateY(-2px) !important;
-  box-shadow: none !important;
-  border-color: transparent !important;
-}
-
-/* Dark Mode Inversion Hover: Purple background -> Pale White Background */
-.dark .btn-status-tab:not([data-state="active"]):hover {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  color: #7F39EC !important;
-  transform: translateY(-2px) !important;
-  box-shadow: none !important;
-  border-color: transparent !important;
-}
-
-/* Active State Styles - Stays Solid Brand Purple */
-.btn-status-tab[data-state="active"] {
-  background-color: #7F39EC !important;
-  color: white !important;
-  transform: none !important;
-  box-shadow: none !important;
-}
-
-.dark .btn-status-tab[data-state="active"] {
-  background-color: #9061F9 !important;
-  color: white !important;
+  flex-wrap: nowrap;
 }
 
 .scan-line {
-  /* existing scan line if used elsewhere, keep it */
+  position: absolute;
+  width: 50%;
+  height: 2px;
+  background: linear-gradient(to right,
+      transparent,
+      rgba(255, 255, 255, 0.9),
+      transparent);
+  transform: rotate(120deg);
+  top: -10%;
+  left: 0%;
+  animation: scan-diagonal 2s linear infinite;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+@keyframes scan-diagonal {
+  0% {
+    top: -20%;
+    left: -20%;
+  }
+
+  100% {
+    top: 120%;
+    left: 120%;
+  }
 }
 
 @layer utilities {
@@ -654,102 +611,4 @@ body {
   .custom-max-w {
     max-width: 950px !important;
   }
-}
-
-/* User's 3D Alternate Button Animation for Tabs */
-.btn-alternate-swipe {
-  position: relative !important;
-  /* Removed overflow: hidden to allow 3D transforms to render fully */
-  z-index: 1 !important;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-  background-color: #7F39EC !important;
-  color: white !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  border-radius: 8px !important;
-  perspective: 1000px !important;
-  transform-style: preserve-3d !important;
-}
-
-.btn-alternate-swipe::before,
-.btn-alternate-swipe::after,
-.btn-alternate-swipe .swipe-span::before,
-.btn-alternate-swipe .swipe-span::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 25.25%;
-  height: 0;
-  border-radius: inherit;
-  /* Ensure bars follow rounded corners */
-  /* 3D Gradient for the swipe bars */
-  background: linear-gradient(to bottom,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.6) 50%,
-      rgba(255, 255, 255, 0.9) 100%) !important;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.4) !important;
-  transition: height 0.5s cubic-bezier(0.19, 1, 0.22, 1) !important;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.85 !important;
-  /* High opacity for 3D visibility */
-}
-
-.btn-alternate-swipe::before {
-  left: 0;
-}
-
-.btn-alternate-swipe::after {
-  left: 50%;
-}
-
-.btn-alternate-swipe .swipe-span::before,
-.btn-alternate-swipe .swipe-span::after {
-  top: auto;
-  bottom: 0;
-}
-
-.btn-alternate-swipe .swipe-span::before {
-  left: 25%;
-}
-
-.btn-alternate-swipe .swipe-span::after {
-  left: 75%;
-}
-
-.btn-alternate-swipe:hover {
-  transform: translateY(-2px) scale(1.05) translateZ(10px) !important;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
-}
-
-.btn-alternate-swipe:hover::before,
-.btn-alternate-swipe:hover::after,
-.btn-alternate-swipe:hover .swipe-span::before,
-.btn-alternate-swipe:hover .swipe-span::after {
-  height: 100%;
-}
-
-.btn-alternate-swipe[data-state="active"] {
-  background-color: #6D28D9 !important;
-  /* Slightly deeper purple for active */
-  color: white !important;
-  border: 2px solid white !important;
-  box-shadow: 0 4px 15px rgba(127, 57, 236, 0.4) !important;
-  transform: translateY(-2px) translateZ(5px) !important;
-}
-
-.dark .btn-alternate-swipe[data-state="active"] {
-  background-color: #8B5CF6 !important;
-  /* Brighter purple for dark mode active */
-  border-color: white !important;
-}
-
-/* Ensure the span covers the area for its pseudo-elements */
-.swipe-span {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  pointer-events: none !important;
-  z-index: -1 !important;
 }
