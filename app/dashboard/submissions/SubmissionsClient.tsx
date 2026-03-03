@@ -33,7 +33,7 @@ import {
   EnhancedTabsList as TabsList,
   EnhancedTabsTrigger as TabsTrigger,
 } from "@/components/ui/enhanced-tabs";
-import { ExternalLink, Filter, Video, AlertCircle, Info, ArrowRight, Search, Layers, Clock, CheckCircle2, XCircle, History, DollarSign, Menu, MoreVertical, Eye, Trophy, TrendingUp, Coins } from "lucide-react";
+import { ExternalLink, Filter, Video, AlertCircle, Info, ArrowRight, Search, Layers, Clock, CheckCircle2, XCircle, History, DollarSign, Menu, MoreVertical, Eye, Trophy, TrendingUp, Coins, CalendarDays, Tag } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { centsToDollars } from "@/lib/currency-utils";
@@ -1478,13 +1478,13 @@ export default function SubmissionsClient({
                   {/* ── SECTION 3: Meta chips row ── */}
                   <div className={cn("px-4 py-3 flex items-center gap-2 flex-wrap border-b", isDark ? "border-slate-700" : "border-slate-100")}>
                     <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold", isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600")}>
-                      📅 {submission.formatted_created_at || "Date N/A"}
+                      <CalendarDays className="w-3 h-3 shrink-0" /> {submission.formatted_created_at || "Date N/A"}
                     </span>
                     <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase", isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600")}>
-                      🏷️ {contest?.contest_type || "N/A"}
+                      <Tag className="w-3 h-3 shrink-0" /> {contest?.contest_type || "N/A"}
                     </span>
                     <span className={cn("inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold", isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600")}>
-                      👁️ {views.toLocaleString()} Views
+                      <Eye className="w-3 h-3 shrink-0" /> {views.toLocaleString()} Views
                     </span>
                   </div>
 
@@ -1543,7 +1543,7 @@ export default function SubmissionsClient({
                     >
                       <Link href={submission.content_link || "#"} target="_blank" rel="noopener noreferrer">
                         <Video className="w-3.5 h-3.5 shrink-0" strokeWidth={3} />
-                        
+
                       </Link>
                     </Button>
                     {contestId && (
@@ -1554,7 +1554,7 @@ export default function SubmissionsClient({
                       >
                         <Link href={`/dashboard/opportunities/${contestId}`}>
                           <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={3} />
-                          
+
                         </Link>
                       </Button>
                     )}
