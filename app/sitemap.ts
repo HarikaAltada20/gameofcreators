@@ -1,6 +1,9 @@
 import { MetadataRoute } from "next";
 import { createClient } from "@/utils/supabase/server";
 
+// Sitemap uses createClient() which reads cookies; must be dynamic (not statically generated at build).
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_APP_URL;
   if (!siteUrl) {

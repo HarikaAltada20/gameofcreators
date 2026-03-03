@@ -3,6 +3,9 @@ import ProfilePage from "./client";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 
+// Profile uses createClient() and getUser() (cookies); must be dynamic (not statically generated at build).
+export const dynamic = "force-dynamic";
+
 export default async function page() {
   try {
     const supabase = await createClient();
