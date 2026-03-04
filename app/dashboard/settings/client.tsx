@@ -1966,7 +1966,12 @@ export default function SettingsPage({
             return true;
           })
           .map((item) => {
-            const Icon = item.icon;
+            // Guard against undefined (React #130); Lucide icons are often forwardRef (object), not function
+            const RawIcon = item.icon ?? FileText;
+            const isReactComponent = (C: unknown) =>
+              C != null && (typeof C === "function" || (typeof C === "object" && (C as any).$$typeof != null));
+            const Icon = isReactComponent(RawIcon) ? RawIcon : isReactComponent(FileText) ? FileText : null;
+            const iconClass = cn("h-5 w-5", isDark ? "text-purple-400" : "text-purple-600");
             if (item.isLink && item.href) {
               return (
                 <div
@@ -1996,12 +2001,11 @@ export default function SettingsPage({
                           isDark ? "bg-purple-900/30" : "bg-purple-100"
                         )}
                       >
-                        <Icon
-                          className={cn(
-                            "h-5 w-5",
-                            isDark ? "text-purple-400" : "text-purple-600"
-                          )}
-                        />
+                        {Icon ? (
+                          React.createElement(Icon as React.ComponentType<{ className?: string }>, { className: iconClass })
+                        ) : (
+                          <span className={cn(iconClass, "block")} aria-hidden />
+                        )}
                       </div>
                       <div className="flex flex-col flex-1">
                         <span
@@ -2197,12 +2201,11 @@ export default function SettingsPage({
                           isDark ? "bg-purple-900/30" : "bg-purple-100"
                         )}
                       >
-                        <Icon
-                          className={cn(
-                            "h-5 w-5",
-                            isDark ? "text-purple-400" : "text-purple-600"
-                          )}
-                        />
+                        {Icon ? (
+                          React.createElement(Icon as React.ComponentType<{ className?: string }>, { className: iconClass })
+                        ) : (
+                          <span className={cn(iconClass, "block")} aria-hidden />
+                        )}
                       </div>
                       <span
                         className={cn(
@@ -2251,12 +2254,11 @@ export default function SettingsPage({
                           isDark ? "bg-purple-900/30" : "bg-purple-100"
                         )}
                       >
-                        <Icon
-                          className={cn(
-                            "h-5 w-5",
-                            isDark ? "text-purple-400" : "text-purple-600"
-                          )}
-                        />
+                        {Icon ? (
+                          React.createElement(Icon as React.ComponentType<{ className?: string }>, { className: iconClass })
+                        ) : (
+                          <span className={cn(iconClass, "block")} aria-hidden />
+                        )}
                       </div>
                       <span
                         className={cn(
@@ -2320,7 +2322,7 @@ export default function SettingsPage({
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <a
-                  href={SOCIAL_LINKS.twitter}
+                  href={SOCIAL_LINKS?.twitter ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
@@ -2346,7 +2348,7 @@ export default function SettingsPage({
                   <ExternalLink className="h-4 w-4 ml-auto text-gray-400" />
                 </a>
                 <a
-                  href={SOCIAL_LINKS.instagram}
+                  href={SOCIAL_LINKS?.instagram ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
@@ -2368,7 +2370,7 @@ export default function SettingsPage({
                   <ExternalLink className="h-4 w-4 ml-auto text-gray-400" />
                 </a>
                 <a
-                  href={SOCIAL_LINKS.youtube}
+                  href={SOCIAL_LINKS?.youtube ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
@@ -2390,7 +2392,7 @@ export default function SettingsPage({
                   <ExternalLink className="h-4 w-4 ml-auto text-gray-400" />
                 </a>
                 <a
-                  href={SOCIAL_LINKS.linkedin}
+                  href={SOCIAL_LINKS?.linkedin ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
@@ -2426,7 +2428,7 @@ export default function SettingsPage({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
-                  href={SOCIAL_LINKS.discord}
+                  href={SOCIAL_LINKS?.discord ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
@@ -2458,7 +2460,7 @@ export default function SettingsPage({
                   <ExternalLink className="h-4 w-4 text-gray-400" />
                 </a>
                 <a
-                  href={SOCIAL_LINKS.whatsapp}
+                  href={SOCIAL_LINKS?.whatsapp ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
