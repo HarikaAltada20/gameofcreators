@@ -168,7 +168,7 @@ export function SubscriptionSuccessClient({
                                     Your subscription payment has been completed and your account will be updated shortly.
                                 </p>
                                 <div className="bg-[#6C43D0]/20 border border-[#6C43D0]/30 p-4 rounded-lg">
-                                    <h4 className="font-semibold text-[#A78BFA] mb-2">Your Plan Benefits:</h4>
+                                    <h4 className="font-semibold text-[#cfc0ff] mb-2">Your Plan Benefits:</h4>
                                     <ul className="text-sm text-gray-300 space-y-1">
                                         <li>• Access to all premium features</li>
                                         <li>• Enhanced contest creation tools</li>

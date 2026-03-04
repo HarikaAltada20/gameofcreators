@@ -10,7 +10,7 @@ const EnhancedTabsList = React.forwardRef<
     React.ElementRef<typeof TabsPrimitive.List>,
     React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({ className, ...props }, ref) => (
-    <div className="overflow-x-auto scrollbar-hide">
+    <div className="overflow-x-auto overflow-y-visible scrollbar-hide py-4 -my-4">
         <TabsPrimitive.List
             ref={ref}
             className={cn(
@@ -34,9 +34,6 @@ const EnhancedTabsTrigger = React.forwardRef<
             "flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap text-sm font-medium transition-all duration-300",
             "flex-1 min-w-fit",
             "text-muted-foreground hover:text-foreground",
-            "data-[state=active]:bg-[#7F39EC] data-[state=active]:border-[#7F39EC] data-[state=active]:text-white data-[state=active]:font-bold",
-            // "data-[state=active]:shadow-xl data-[state=active]:border-2 data-[state=active]:border-primary",
-            // "data-[state=active]:scale-105 data-[state=active]:ring-2 data-[state=active]:ring-primary/30",
             "data-[state=active]:relative data-[state=active]:z-10",
             "rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             "disabled:pointer-events-none disabled:opacity-50",
