@@ -48,7 +48,8 @@ import {
 import { useEffect, useState, useCallback } from "react";
 import { FaXTwitter } from "react-icons/fa6";
 import { FaDiscord, FaWhatsapp } from "react-icons/fa";
-import { SiInstagram, SiYoutube, SiLinkedin } from "react-icons/si";
+import { SiInstagram, SiYoutube } from "react-icons/si";
+import { FaLinkedin as SiLinkedin } from "react-icons/fa";
 import { SOCIAL_LINKS } from "@/constants/socialLinks";
 import dayjs from "dayjs";
 import { useRouter, useSearchParams } from "next/navigation";
