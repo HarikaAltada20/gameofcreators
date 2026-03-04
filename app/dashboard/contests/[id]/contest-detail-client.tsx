@@ -9803,6 +9803,7 @@ export default function ContestDetailClient({
                             <Dialog
                               open={ytColumnsModalOpen}
                               onOpenChange={setYtColumnsModalOpen}
+                              isdark={isDark}
                             >
                               <DialogTrigger asChild>
                                 <Button
@@ -9825,11 +9826,11 @@ export default function ContestDetailClient({
                               <DialogContent
                                 className={cn(
                                   "max-w-[95vw] w-full sm:max-w-md max-h-[90vh] flex flex-col",
-                                  isDark ? "bg-[#1a0a2e] border-gray-600" : "bg-white",
+                                  
                                 )}
                               >
                                 <DialogHeader className="flex-shrink-0">
-                                  <DialogTitle>
+                                  <DialogTitle className={cn(isDark ? "text-white" : "text-gray-900")}>
                                     Customize YouTube table columns
                                   </DialogTitle>
                                   <DialogDescription>
@@ -9873,6 +9874,10 @@ export default function ContestDetailClient({
                                 <DialogFooter className="flex-shrink-0 border-t pt-4 mt-2">
                                   <Button
                                     variant="outline"
+                                    className={cn(
+                                     
+                                      isDark ? "text-white" : "text-gray-900",
+                                    )}
                                     onClick={() => {
                                       setYtVisibleColumnsAndPersist([...ytAvailableColumnIds]);
                                     }}
