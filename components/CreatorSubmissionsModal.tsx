@@ -351,8 +351,7 @@ export function CreatorSubmissionsModal({
       } catch (error) {
         console.error("Bulk payment error:", error);
         alert(
-          `Bulk payment failed:\n${
-            error instanceof Error ? error.message : "Unknown error"
+          `Bulk payment failed:\n${error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -627,14 +626,14 @@ export function CreatorSubmissionsModal({
     const totalBudget =
       contest?.contest_type === "cpm"
         ? (contest?.contest_based_details as any)?.cpm_contest?.total_budget ||
-          0
+        0
         : (contest?.contest_based_details as any)?.leaderboard_contest
-            ?.total_budget || 0;
+          ?.total_budget || 0;
 
     const bonusBudget =
       contest?.contest_type === "cpm"
         ? (contest?.contest_based_details as any)?.cpm_contest
-            ?.flat_fee_bonus_cap || totalBudget
+          ?.flat_fee_bonus_cap || totalBudget
         : totalBudget;
 
     // Sort submissions by created_at to process in order
@@ -835,8 +834,8 @@ export function CreatorSubmissionsModal({
                   isDark
                     ? "text-white border-gray-600"
                     : statusFilter === "all"
-                    ? "text-white"
-                    : "text-gray-600"
+                      ? "text-white"
+                      : "text-gray-600"
                 )}
               >
                 All{" "}
@@ -857,8 +856,8 @@ export function CreatorSubmissionsModal({
                   isDark
                     ? "text-white border-gray-600"
                     : statusFilter === "verified_or_paid"
-                    ? "text-white"
-                    : "text-gray-600"
+                      ? "text-white"
+                      : "text-gray-600"
                 )}
               >
                 Verified + Paid{" "}
@@ -877,8 +876,8 @@ export function CreatorSubmissionsModal({
                   isDark
                     ? "text-white border-gray-600"
                     : statusFilter === "pending"
-                    ? "text-white"
-                    : "text-gray-600"
+                      ? "text-white"
+                      : "text-gray-600"
                 )}
               >
                 Pending{" "}
@@ -897,8 +896,8 @@ export function CreatorSubmissionsModal({
                   isDark
                     ? "text-white border-gray-600"
                     : statusFilter === "verified"
-                    ? "text-white"
-                    : "text-gray-600"
+                      ? "text-white"
+                      : "text-gray-600"
                 )}
               >
                 Verified{" "}
@@ -917,8 +916,8 @@ export function CreatorSubmissionsModal({
                   isDark
                     ? "text-white border-gray-600"
                     : statusFilter === "rejected"
-                    ? "text-white"
-                    : "text-gray-600"
+                      ? "text-white"
+                      : "text-gray-600"
                 )}
               >
                 Rejected{" "}
@@ -937,8 +936,8 @@ export function CreatorSubmissionsModal({
                   isDark
                     ? "text-white border-gray-600"
                     : statusFilter === "paid"
-                    ? "text-white"
-                    : "text-gray-600"
+                      ? "text-white"
+                      : "text-gray-600"
                 )}
               >
                 Paid{" "}
@@ -1444,11 +1443,11 @@ export function CreatorSubmissionsModal({
                         isTwitterTextImageContest
                           ? 16 // Checkbox, #, Tweet, Total Points, Base Points, Manual Points, Likes, Replies, Retweets, Quote Reposts, Impressions, Expected Reward, Reward Granted, Manual Points Reason, Status, Submitted, Actions
                           : 3 + // Checkbox, #, Content
-                            3 + // Views, Likes, Comments
-                            (isInstagramContest ? 6 : 0) + // Shares, Saves, Reach, Interactions, Avg Watch Time, Total Watch Time
-                            2 + // Expected Reward, Reward Granted
-                            (hasBonus ? 2 : 0) + // Bonus Expected, Bonus Granted
-                            3 // Status, Submitted, Actions
+                          3 + // Views, Likes, Comments
+                          (isInstagramContest ? 6 : 0) + // Shares, Saves, Reach, Interactions, Avg Watch Time, Total Watch Time
+                          2 + // Expected Reward, Reward Granted
+                          (hasBonus ? 2 : 0) + // Bonus Expected, Bonus Granted
+                          3 // Status, Submitted, Actions
                       }
                       className={cn(
                         "text-center py-8",
@@ -1466,13 +1465,13 @@ export function CreatorSubmissionsModal({
                     const likes = isTwitterTweet
                       ? submission.other_stats?.likes || 0
                       : submission.other_stats?.youtube?.likes ||
-                        submission.other_stats?.instagram?.likes ||
-                        0;
+                      submission.other_stats?.instagram?.likes ||
+                      0;
                     const comments = isTwitterTweet
                       ? submission.other_stats?.replies || 0
                       : submission.other_stats?.youtube?.comments ||
-                        submission.other_stats?.instagram?.comments ||
-                        0;
+                      submission.other_stats?.instagram?.comments ||
+                      0;
                     const instagramStats =
                       submission.other_stats?.instagram ||
                       submission.other_stats ||
@@ -1544,8 +1543,8 @@ export function CreatorSubmissionsModal({
                       ? explicitPaidAmount != null && explicitPaidAmount > 0
                         ? Number(explicitPaidAmount)
                         : submission.earnings && submission.earnings > 0
-                        ? submission.earnings
-                        : expectedReward
+                          ? submission.earnings
+                          : expectedReward
                       : 0;
                     const expectedBonus =
                       expectedBonusMap.get(submission.id) || 0;
@@ -1605,23 +1604,23 @@ export function CreatorSubmissionsModal({
                                       submission.other_stats?.tweet_type ===
                                         "reply" ||
                                         submission.other_stats?.tweet_type ===
-                                          "quote" ||
+                                        "quote" ||
                                         submission.other_stats?.tweet_type ===
-                                          "retweet"
+                                        "retweet"
                                         ? "bg-purple-100 text-purple-700 border-purple-300"
                                         : "bg-blue-100 text-blue-700 border-blue-300"
                                     )}
                                   >
                                     {submission.other_stats?.tweet_type ===
-                                    "reply"
+                                      "reply"
                                       ? "REPLY"
                                       : submission.other_stats?.tweet_type ===
                                         "quote"
-                                      ? "QUOTE"
-                                      : submission.other_stats?.tweet_type ===
-                                        "retweet"
-                                      ? "RETWEET"
-                                      : "TWEET"}
+                                        ? "QUOTE"
+                                        : submission.other_stats?.tweet_type ===
+                                          "retweet"
+                                          ? "RETWEET"
+                                          : "TWEET"}
                                   </Badge>
                                   {isDeletedTweet && (
                                     <Badge
@@ -1726,10 +1725,10 @@ export function CreatorSubmissionsModal({
                                     manualPointsAdjustment > 0
                                       ? "text-green-600"
                                       : manualPointsAdjustment < 0
-                                      ? "text-red-600"
-                                      : isDark
-                                      ? "text-white"
-                                      : "text-gray-900"
+                                        ? "text-red-600"
+                                        : isDark
+                                          ? "text-white"
+                                          : "text-gray-900"
                                   )}
                                 >
                                   {manualPointsAdjustment > 0 ? "+" : ""}
@@ -1879,9 +1878,9 @@ export function CreatorSubmissionsModal({
                                 >
                                   {submission.manual_points_reason.length > 20
                                     ? submission.manual_points_reason.substring(
-                                        0,
-                                        20
-                                      ) + "..."
+                                      0,
+                                      20
+                                    ) + "..."
                                     : submission.manual_points_reason}
                                 </span>
                               ) : (
@@ -1908,6 +1907,7 @@ export function CreatorSubmissionsModal({
                                       submission.video_title ||
                                       "Video thumbnail"
                                     }
+                                    referrerPolicy="no-referrer"
                                     className="w-16 h-9 object-cover rounded"
                                   />
                                 )}
@@ -1938,13 +1938,13 @@ export function CreatorSubmissionsModal({
                                           className={cn(
                                             "text-xs text-blue-600 hover:underline flex items-center gap-1",
                                             downloadingSubmissionId ===
-                                              submission.id &&
-                                              "opacity-50 cursor-not-allowed"
+                                            submission.id &&
+                                            "opacity-50 cursor-not-allowed"
                                           )}
                                           title="Download Reel/Short"
                                         >
                                           {downloadingSubmissionId ===
-                                          submission.id ? (
+                                            submission.id ? (
                                             <>
                                               <Loader2 className="h-3 w-3 animate-spin" />
                                               Downloading...
@@ -2080,7 +2080,7 @@ export function CreatorSubmissionsModal({
                               {contest?.post_contest_status !==
                                 "verification_complete" &&
                                 contest?.post_contest_status !==
-                                  "payments_processed" && (
+                                "payments_processed" && (
                                   <>
                                     {/* For Twitter tweets, check moderation_status; for others, check status */}
                                     {!isSubmissionVerified && (
@@ -2120,7 +2120,7 @@ export function CreatorSubmissionsModal({
                               {contest?.post_contest_status ===
                                 "verification_complete" &&
                                 getNormalizedSubmissionStatus(submission) ===
-                                  "verified" &&
+                                "verified" &&
                                 !submission.paid &&
                                 isAdminView &&
                                 !isTwitterLeaderboardContest && (
@@ -2175,7 +2175,7 @@ export function CreatorSubmissionsModal({
                               {contest?.post_contest_status ===
                                 "verification_complete" &&
                                 contest?.post_contest_status !==
-                                  "payments_processed" &&
+                                "payments_processed" &&
                                 isAdminView && (
                                   <>
                                     <DropdownMenuSeparator />
@@ -2205,9 +2205,9 @@ export function CreatorSubmissionsModal({
                                   </DropdownMenuItem>
                                   {isAdminView &&
                                     contest?.platform?.toLowerCase() !==
-                                      "twitter" &&
+                                    "twitter" &&
                                     contest?.platform?.toLowerCase() !==
-                                      "x" && (
+                                    "x" && (
                                       <DropdownMenuItem
                                         onClick={() =>
                                           handleDownloadReel(submission.id)
@@ -2218,13 +2218,13 @@ export function CreatorSubmissionsModal({
                                         }
                                         className={
                                           downloadingSubmissionId ===
-                                          submission.id
+                                            submission.id
                                             ? "opacity-50 cursor-not-allowed"
                                             : ""
                                         }
                                       >
                                         {downloadingSubmissionId ===
-                                        submission.id ? (
+                                          submission.id ? (
                                           <>
                                             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                                             Downloading...

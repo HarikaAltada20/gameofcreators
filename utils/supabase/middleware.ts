@@ -4,9 +4,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isRefreshTokenError } from './auth-server'
 
 export type UpdateSessionResult = {
-  response: NextResponse
-  user: User | null
-  supabase: SupabaseClient
+    response: NextResponse
+    user: User | null
+    supabase: SupabaseClient
 }
 
 export async function updateSession(request: NextRequest): Promise<UpdateSessionResult> {
@@ -80,7 +80,7 @@ export async function updateSession(request: NextRequest): Promise<UpdateSession
         // If /verify-otp is now under /auth (e.g., /auth/verify-otp), this single check is sufficient.
         // /choose-username is removed as it should typically be accessed by authenticated users.
         const isPublicAuthPath = currentPath.startsWith('/auth')
-        
+
 
         // The root middleware.ts matcher ensures this function only runs on
         // /dashboard/* or /choose-username.
@@ -124,9 +124,9 @@ export async function updateSession(request: NextRequest): Promise<UpdateSession
 
     // Scenario 2: User does NOT have a username and is on a protected path
     // (which, due to the root matcher, is /dashboard/* if not /choose-username).
-    
-    if (!hasUsername && 
-        !currentPath.startsWith('/choose-username') && 
+
+    if (!hasUsername &&
+        !currentPath.startsWith('/choose-username') &&
         !currentPath.startsWith('/auth')) {
         // This implies they are on a /dashboard/* path without a username.
         console.log(`Middleware: User ${user.id} has no username, path: ${currentPath}. Redirecting to /choose-username.`);
